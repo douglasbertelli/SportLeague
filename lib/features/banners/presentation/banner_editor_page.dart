@@ -166,10 +166,14 @@ class _BannerEditorState extends ConsumerState<BannerEditor> {
             ? BannerTemplate.result
             : BannerTemplate.gameDay);
     _teamStyle = BannerStyle.forTeam(ref.read(appColorProvider).color);
-    _style = BannerStyle.fromJson(
+    final saved = BannerStyle.fromJson(
       ref.read(sharedPreferencesProvider).getString(bannerStyleKey(_team.id!)),
       _teamStyle,
     );
+    // Um fundo de outro esporte (o time trocou de esporte) volta ao padrão.
+    _style = saved.pattern.availableFor(_team.sport)
+        ? saved
+        : saved.copyWith(pattern: _teamStyle.pattern);
     _fillHighlight();
     // Mantém os jogos carregados enquanto o editor está aberto. Sem jogo, o
     // banner já vem com o próximo.
@@ -527,6 +531,7 @@ class _BannerEditorState extends ConsumerState<BannerEditor> {
                   BannerStyleTab(
                     style: _style,
                     teamStyle: _teamStyle,
+                    sport: _team.sport,
                     backgroundPhoto: _backgroundPhoto,
                     onPickBackground: () => _pickPhoto(featured: false),
                     onChanged: _setStyle,

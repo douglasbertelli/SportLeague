@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../teams/domain/team.dart';
 import '../domain/banner_design.dart';
 import 'banner_canvas.dart';
 import 'banner_photo_tile.dart';
@@ -82,6 +83,7 @@ class BannerStyleTab extends StatefulWidget {
     super.key,
     required this.style,
     required this.teamStyle,
+    required this.sport,
     required this.backgroundPhoto,
     required this.onPickBackground,
     required this.onChanged,
@@ -89,6 +91,9 @@ class BannerStyleTab extends StatefulWidget {
 
   final BannerStyle style;
   final BannerStyle teamStyle;
+
+  /// O esporte do time: a fila de fundos mostra os gerais e os dele.
+  final Sport sport;
   final ImageProvider? backgroundPhoto;
   final VoidCallback onPickBackground;
   final ValueChanged<BannerStyle> onChanged;
@@ -120,6 +125,7 @@ class _BannerStyleTabState extends State<BannerStyleTab> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final patterns = BannerPattern.of(widget.sport);
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 8),
       child: Text(text, style: theme.textTheme.titleSmall),
@@ -186,10 +192,10 @@ class _BannerStyleTabState extends State<BannerStyleTab> {
           height: 96,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: BannerPattern.values.length,
+            itemCount: patterns.length,
             separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
-              final pattern = BannerPattern.values[index];
+              final pattern = patterns[index];
               return _PatternThumb(
                 style: _style.copyWith(pattern: pattern),
                 selected: pattern == _style.pattern,

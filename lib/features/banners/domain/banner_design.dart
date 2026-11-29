@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../games/domain/game.dart';
+import '../../teams/domain/team.dart';
 
 /// Modelos de banner que o administrador escolhe.
 enum BannerTemplate {
@@ -304,7 +305,7 @@ enum BannerPattern {
   stripes('Listras'),
   dots('Pontos'),
   rays('Raios'),
-  pitch('Campo'),
+  pitch('Campo', Sport.football),
   diagonal('Diagonal'),
   sash('Faixa'),
   waves('Ondas'),
@@ -312,18 +313,40 @@ enum BannerPattern {
   glow('Brilho'),
   honeycomb('Colmeia'),
   // Tema de futebol.
-  ball('Bola'),
-  net('Rede'),
-  goal('Gol'),
-  stadium('Estádio'),
-  grass('Gramado'),
-  tactics('Prancheta'),
-  corner('Escanteio'),
-  centerCircle('Meio-campo');
+  ball('Bola', Sport.football),
+  net('Rede', Sport.football),
+  goal('Gol', Sport.football),
+  stadium('Estádio', Sport.football),
+  grass('Gramado', Sport.football),
+  tactics('Prancheta', Sport.football),
+  corner('Escanteio', Sport.football),
+  centerCircle('Meio-campo', Sport.football),
+  // Tema de vôlei.
+  volleyball('Bola', Sport.volleyball),
+  volleyNet('Rede', Sport.volleyball),
+  volleyCourt('Quadra', Sport.volleyball),
+  beach('Praia', Sport.volleyball),
+  spike('Cortada', Sport.volleyball),
+  gym('Ginásio', Sport.volleyball),
+  rotation('Rodízio', Sport.volleyball);
 
-  const BannerPattern(this.label);
+  const BannerPattern(this.label, [this.sport]);
 
   final String label;
+
+  /// O esporte do desenho; nulo nos que servem para todos (liso, degradê).
+  final Sport? sport;
+
+  /// Se o time do [sport] pode usar este fundo.
+  bool availableFor(Sport sport) => this.sport == null || this.sport == sport;
+
+  /// Os fundos do [sport]: os de todos primeiro e depois os do esporte.
+  static List<BannerPattern> of(Sport sport) => [
+    for (final pattern in values)
+      if (pattern.sport == null) pattern,
+    for (final pattern in values)
+      if (pattern.sport != null && pattern.sport == sport) pattern,
+  ];
 
   static BannerPattern fromName(String? name) =>
       values.where((pattern) => pattern.name == name).firstOrNull ?? gradient;

@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../domain/banner_design.dart';
 import 'football_patterns.dart';
+import 'volleyball_patterns.dart';
 
 /// O banner desenhado no tamanho do [BannerStyle.format] (360 de largura).
 /// O editor mostra encolhido e exporta 3× maior.
@@ -838,6 +839,20 @@ class BannerPatternPainter extends CustomPainter {
         paintCorner(canvas, size, accent);
       case BannerPattern.centerCircle:
         paintCenterCircle(canvas, size, accent);
+      case BannerPattern.volleyball:
+        paintVolleyball(canvas, size, accent);
+      case BannerPattern.volleyNet:
+        paintVolleyNet(canvas, size, accent);
+      case BannerPattern.volleyCourt:
+        paintVolleyCourt(canvas, size, accent);
+      case BannerPattern.beach:
+        paintBeach(canvas, size, accent);
+      case BannerPattern.spike:
+        paintSpike(canvas, size, accent);
+      case BannerPattern.gym:
+        paintGym(canvas, size, accent);
+      case BannerPattern.rotation:
+        paintRotation(canvas, size, accent);
       case BannerPattern.honeycomb:
         const radius = 18.0;
         final width = sqrt(3) * radius;
