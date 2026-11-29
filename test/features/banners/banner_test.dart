@@ -43,6 +43,14 @@ const _offlineStyle = BannerStyle(
   bodyFont: BannerFont.dmSans,
 );
 
+/// A fila de fundos da aba Estilo (achada por qualquer miniatura visível).
+final _patternRow = find
+    .ancestor(
+      of: find.bySemanticsLabel(RegExp('^Fundo ')).first,
+      matching: find.byType(Scrollable),
+    )
+    .first;
+
 void main() {
   group('textos iniciais', () {
     test('o anúncio do jogo vem com o adversário, a data e o local', () {
@@ -326,7 +334,7 @@ void main() {
       ..physicalSize = const Size(1080, 2340)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    expect(BannerPattern.values, hasLength(20));
+    expect(BannerPattern.values, hasLength(27));
     for (final pattern in BannerPattern.values) {
       for (final format in BannerFormat.values) {
         await tester.pumpWidget(
@@ -347,6 +355,79 @@ void main() {
       final saved = _offlineStyle.copyWith(pattern: pattern);
       expect(BannerStyle.fromJson(saved.toJson(), _offlineStyle), saved);
     }
+  });
+
+  test('cada esporte tem os seus fundos, além dos de todos', () {
+    final football = BannerPattern.of(Sport.football);
+    final volleyball = BannerPattern.of(Sport.volleyball);
+    final basketball = BannerPattern.of(Sport.basketball);
+    // Os de todos vêm primeiro, nos três.
+    final shared = [
+      for (final pattern in BannerPattern.values)
+        if (pattern.sport == null) pattern,
+    ];
+    for (final list in [football, volleyball, basketball]) {
+      expect(list.take(shared.length), shared);
+    }
+    expect(football, containsAll([BannerPattern.pitch, BannerPattern.goal]));
+    expect(football, isNot(contains(BannerPattern.volleyNet)));
+    expect(
+      volleyball,
+      containsAll([
+        BannerPattern.volleyball,
+        BannerPattern.volleyNet,
+        BannerPattern.volleyCourt,
+        BannerPattern.beach,
+        BannerPattern.spike,
+        BannerPattern.gym,
+        BannerPattern.rotation,
+      ]),
+    );
+    expect(volleyball, isNot(contains(BannerPattern.goal)));
+    expect(volleyball, isNot(contains(BannerPattern.pitch)));
+    expect(basketball, shared);
+    expect(BannerPattern.goal.availableFor(Sport.volleyball), isFalse);
+    expect(BannerPattern.gradient.availableFor(Sport.volleyball), isTrue);
+  });
+
+  testWidgets('time de vôlei vê só os fundos de vôlei e os de todos', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1080, 2340)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final team = BannerStyle.forTeam(const Color(0xFF1E88E5));
+    var style = team.copyWith(
+      titleFont: BannerFont.dmSans,
+      bodyFont: BannerFont.dmSans,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => BannerStyleTab(
+              style: style,
+              teamStyle: team,
+              sport: Sport.volleyball,
+              backgroundPhoto: null,
+              onPickBackground: () {},
+              onChanged: (value) => setState(() => style = value),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.dragUntilVisible(
+      find.bySemanticsLabel('Fundo Rodízio'),
+      _patternRow,
+      const Offset(-120, 0),
+    );
+    await tester.tap(find.bySemanticsLabel('Fundo Rodízio'));
+    await tester.pump();
+    expect(style.pattern, BannerPattern.rotation);
+    expect(find.bySemanticsLabel('Fundo Gol'), findsNothing);
+    expect(find.bySemanticsLabel('Fundo Escanteio'), findsNothing);
   });
 
   testWidgets('aba Estilo: combinações, cores, fontes e imagem de fundo', (
@@ -370,6 +451,7 @@ void main() {
             builder: (context, setState) => BannerStyleTab(
               style: style,
               teamStyle: team,
+              sport: Sport.football,
               backgroundPhoto: null,
               onPickBackground: () => picked++,
               onChanged: (value) => setState(() => style = value),
@@ -397,7 +479,7 @@ void main() {
     // Fundo pela miniatura (rolando a fila de fundos).
     await tester.dragUntilVisible(
       find.bySemanticsLabel('Fundo Campo'),
-      find.bySemanticsLabel('Fundo Liso'),
+      _patternRow,
       const Offset(-120, 0),
     );
     await tester.tap(find.bySemanticsLabel('Fundo Campo'));
