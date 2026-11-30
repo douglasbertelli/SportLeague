@@ -6,7 +6,8 @@ import '../../teams/domain/team.dart';
 
 /// Regras de um esporte: tudo o que muda de um esporte para outro (tempos,
 /// titulares, súmula, classificação…) fica aqui, e não espalhado pelas
-/// telas. Por enquanto só existe o futebol ([footballRules]); ver
+/// telas: futebol ([footballRules]), vôlei ([volleyballRules]) e basquete
+/// ([basketballRules]); ver
 /// `docs/multiesporte-fase1.md`.
 class SportRules {
   const SportRules({
@@ -29,6 +30,7 @@ class SportRules {
     required this.supportsFieldLineup,
     required this.usesDominantFoot,
     this.sets,
+    this.quarters,
     this.positionsByModality = const {},
   });
 
@@ -89,6 +91,9 @@ class SportRules {
 
   /// Placar em sets (vôlei); nulo quando o placar é um número só (futebol).
   final SetRules? sets;
+
+  /// Placar por quarto, somado (basquete); nulo nos outros esportes.
+  final QuarterRules? quarters;
 
   /// Posições de uma modalidade, quando diferem das do esporte (na praia não
   /// há levantador nem líbero).
@@ -261,6 +266,10 @@ enum StandingsTiebreaker {
 
   /// Saldo de pontos dentro dos sets (vôlei).
   pointDifference,
+
+  /// Confronto direto (basquete): só os jogos entre os times empatados até
+  /// aqui, pela pontuação, pelo saldo e pelo placar marcado neles.
+  headToHead,
 }
 
 /// Pontuação e desempate da classificação.
@@ -391,6 +400,80 @@ class SetRules {
   /// Se o resultado foi apertado (decidido no tie-break: 3x2, 2x1).
   bool isClose(({int a, int b}) result, int bestOf) =>
       (result.a < result.b ? result.a : result.b) == setsToWin(bestOf) - 1;
+}
+
+/// Placar por período somado (basquete): [regularPeriods] períodos pela
+/// modalidade (4 quartos na quadra, 1 no 3x3) e, empatado no fim, quantas
+/// prorrogações forem precisas. O placar do jogo é a soma dos períodos; não
+/// há empate.
+class QuarterRules {
+  const QuarterRules({
+    required this.regularPeriods,
+    required this.overtimeMinutes,
+    this.targetPoints = const {},
+  });
+
+  /// Períodos do tempo normal, por modalidade.
+  final Map<Modality, int> regularPeriods;
+
+  /// Duração de cada prorrogação.
+  final int overtimeMinutes;
+
+  /// Pontos que encerram o jogo antes do tempo (3x3: 21), por modalidade.
+  final Map<Modality, int> targetPoints;
+
+  /// Períodos do tempo normal na [modality] (sem modalidade, 4).
+  int regularFor(Modality? modality) => regularPeriods[modality] ?? 4;
+
+  /// Nome do período [number] (1, 2…): "1º quarto", "Tempo normal" (um
+  /// período só) ou "Prorrogação" ("2ª prorrogação" a partir da segunda).
+  String nameFor(Modality? modality, int number) {
+    final regular = regularFor(modality);
+    if (number <= regular) {
+      return regular == 1 ? 'Tempo normal' : '$numberº quarto';
+    }
+    final overtime = number - regular;
+    return overtime == 1 ? 'Prorrogação' : '$overtimeª prorrogação';
+  }
+
+  /// Soma dos [periods] lançados até agora (a partida em andamento). Nulo se
+  /// algum placar é negativo ou se há prorrogação sem empate no fim do tempo
+  /// normal (ou da prorrogação anterior).
+  ({int a, int b})? progress(
+    List<(int, int)> periods, {
+    required Modality? modality,
+  }) {
+    final regular = regularFor(modality);
+    var (sumA, sumB) = (0, 0);
+    for (final (index, (a, b)) in periods.indexed) {
+      if (a < 0 || b < 0) return null;
+      // Prorrogação só depois de um empate.
+      if (index >= regular && sumA != sumB) return null;
+      sumA += a;
+      sumB += b;
+    }
+    return (a: sumA, b: sumB);
+  }
+
+  /// Como [progress], mas só para a partida terminada: o tempo normal
+  /// completo e sem empate. Nulo se ainda não acabou.
+  ({int a, int b})? matchResult(
+    List<(int, int)> periods, {
+    required Modality? modality,
+  }) {
+    final result = progress(periods, modality: modality);
+    if (result == null || periods.length < regularFor(modality)) return null;
+    return result.a == result.b ? null : result;
+  }
+
+  /// Se o tempo normal (ou a prorrogação) acabou empatado e o próximo
+  /// período é uma prorrogação.
+  bool needsOvertime(List<(int, int)> periods, {required Modality? modality}) {
+    final result = progress(periods, modality: modality);
+    return result != null &&
+        periods.length >= regularFor(modality) &&
+        result.a == result.b;
+  }
 }
 
 /// Classificação do futebol: 3 por vitória, 1 por empate; desempate por
@@ -579,8 +662,96 @@ const volleyballRules = SportRules(
   ),
 );
 
+/// Classificação do basquete (padrão FIBA): vitória 2, derrota 1, sem
+/// empate. Desempate pelo confronto direto, saldo de cestas e cestas pró.
+/// (O W.O., que vale 0, ainda não existe no SportLeague.)
+const basketballStandings = StandingsRules(
+  win: 2,
+  draw: 0,
+  loss: 1,
+  tiebreakers: [
+    StandingsTiebreaker.points,
+    StandingsTiebreaker.headToHead,
+    StandingsTiebreaker.scoreDifference,
+    StandingsTiebreaker.scoreFor,
+  ],
+);
+
+/// Basquete (Fase 3, docs/multiesporte-fase3-basquete.md). Existe no código,
+/// mas só aparece quando entrar em [supportedSports].
+const basketballRules = SportRules(
+  sport: Sport.basketball,
+  positions: ['Armador', 'Ala-armador', 'Ala', 'Ala-pivô', 'Pivô'],
+  periods: PeriodRules(
+    names: ['1º quarto', '2º quarto', '3º quarto', '4º quarto'],
+    intervalName: 'Intervalo',
+    hasAddedTime: false,
+  ),
+  periodMinutes: {Modality.basketballCourt: 10, Modality.basketball3x3: 10},
+  fallbackPeriodMinutes: 10,
+  starters: {Modality.basketballCourt: 5, Modality.basketball3x3: 3},
+  fallbackStarters: 5,
+  // Sem relógio ao vivo nesta fase: o placar é lançado por quarto.
+  hasClock: false,
+  allowsDraw: false,
+  knockoutTiebreak: KnockoutTiebreak.overtime,
+  scoreUnit: ScoreUnit('ponto', 'pontos'),
+  scoringStatKey: 'points',
+  stats: [
+    StatDef(
+      key: 'points',
+      label: 'Pontos',
+      shortLabel: 'Pontos',
+      totalsLabel: 'Pontos',
+      unit: ScoreUnit('ponto', 'pontos'),
+      emphasis: StatEmphasis.primary,
+    ),
+    StatDef(
+      key: 'rebounds',
+      label: 'Rebotes',
+      shortLabel: 'Reb.',
+      totalsLabel: 'Reb.',
+      totalsTooltip: 'Rebotes',
+      unit: ScoreUnit('rebote', 'rebotes'),
+    ),
+    StatDef(
+      key: 'assists',
+      label: 'Assistências',
+      shortLabel: 'Assist.',
+      totalsLabel: 'Assist.',
+      totalsTooltip: 'Assistências',
+      unit: ScoreUnit('assistência', 'assistências'),
+    ),
+  ],
+  rankings: [
+    RankingDef(
+      title: 'Cestinhas',
+      statKey: 'points',
+      unit: 'pts',
+      emptyMessage: 'Nenhum ponto lançado nas súmulas ainda.',
+    ),
+    RankingDef(title: 'Reboteiros', statKey: 'rebounds', unit: 'reb.'),
+    RankingDef(
+      title: 'Garçons',
+      statKey: 'assists',
+      unit: 'assist.',
+      championshipTitle: 'Assistências',
+    ),
+  ],
+  standings: basketballStandings,
+  eventKinds: [],
+  supportsFieldLineup: false,
+  usesDominantFoot: false,
+  quarters: QuarterRules(
+    regularPeriods: {Modality.basketballCourt: 4, Modality.basketball3x3: 1},
+    overtimeMinutes: 5,
+    targetPoints: {Modality.basketball3x3: 21},
+  ),
+);
+
 /// Esportes liberados nesta versão (os outros ainda não aparecem no app). O
-/// vôlei foi liberado na Etapa 7 da Fase 2 (build 0.1.0+8).
+/// vôlei foi liberado na Etapa 7 da Fase 2 (build 0.1.0+8); o basquete tem
+/// regras, mas ainda não foi liberado.
 const supportedSports = [Sport.football, Sport.volleyball];
 
 /// Modalidades dos esportes liberados, para as listas de escolha (campeonato,
@@ -615,13 +786,11 @@ class UnsupportedSportException implements Exception {
 }
 
 /// Regras do [sport] (ter regras não é estar liberado: ver
-/// [supportedSports]). O basquete ainda não tem.
+/// [supportedSports]).
 SportRules rulesFor(Sport sport) => switch (sport) {
   Sport.football => footballRules,
   Sport.volleyball => volleyballRules,
-  Sport.basketball => throw UnsupportedError(
-    '${sport.label} ainda não tem regras',
-  ),
+  Sport.basketball => basketballRules,
 };
 
 /// Regras do esporte da [modality]; sem modalidade, o futebol.

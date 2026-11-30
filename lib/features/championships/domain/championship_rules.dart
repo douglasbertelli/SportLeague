@@ -422,9 +422,29 @@ List<StandingRow> standings(
   Map<String, String> names = const {},
   StandingsRules rules = footballStandings,
 }) {
+  final played = [
+    for (final match in matches)
+      if (match.hasScore && match.hasTeams) match,
+  ];
+  final rows = _tally(ids, played, rules);
+  return _rank(
+    rows.values.toList(),
+    rules.tiebreakers,
+    played: played,
+    rules: rules,
+    names: names,
+  );
+}
+
+/// Linhas dos [ids] somando os jogos [played] entre eles (os outros jogos
+/// ficam de fora).
+Map<String, StandingRow> _tally(
+  Iterable<String> ids,
+  Iterable<ChampionshipMatch> played,
+  StandingsRules rules,
+) {
   final rows = {for (final id in ids) id: StandingRow(id, rules)};
-  for (final match in matches) {
-    if (!match.hasScore || !match.hasTeams) continue;
+  for (final match in played) {
     final home = rows[match.homeId];
     final away = rows[match.awayId];
     if (home == null || away == null) continue;
@@ -445,7 +465,8 @@ List<StandingRow> standings(
       ..pointsFor += match.awaySetPoints
       ..pointsAgainst += match.homeSetPoints;
     // Apertado: vencido por um só (no vôlei, no tie-break: 3x2 ou 2x1). No
-    // futebol conta igual às outras (closeWin = win, closeLoss = loss).
+    // futebol e no basquete conta igual às outras (closeWin = win, closeLoss
+    // = loss).
     final close = (h - a).abs() == 1;
     if (h > a) {
       home.wins++;
@@ -466,23 +487,81 @@ List<StandingRow> standings(
       away.draws++;
     }
   }
-  int measure(StandingRow row, StandingsTiebreaker tiebreaker) =>
-      switch (tiebreaker) {
-        StandingsTiebreaker.points => row.points,
-        StandingsTiebreaker.wins => row.wins,
-        StandingsTiebreaker.scoreDifference => row.goalDifference,
-        StandingsTiebreaker.scoreFor => row.goalsFor,
-        // Pontos dentro dos sets (vôlei).
-        StandingsTiebreaker.pointDifference => row.pointDifference,
-      };
-  return rows.values.toList()..sort((a, b) {
-    for (final tiebreaker in rules.tiebreakers) {
-      final compare = measure(b, tiebreaker).compareTo(measure(a, tiebreaker));
-      if (compare != 0) return compare;
-    }
-    return (names[a.teamId] ?? a.teamId).compareTo(names[b.teamId] ?? b.teamId);
-  });
+  return rows;
 }
+
+/// Ordena as [rows] pelos [criteria], em ordem: separa os times empatados
+/// em cada critério e desempata cada grupo pelos critérios seguintes; no
+/// fim, o nome.
+List<StandingRow> _rank(
+  List<StandingRow> rows,
+  List<StandingsTiebreaker> criteria, {
+  required List<ChampionshipMatch> played,
+  required StandingsRules rules,
+  required Map<String, String> names,
+}) {
+  if (rows.length < 2 || criteria.isEmpty) {
+    return rows..sort(
+      (a, b) =>
+          (names[a.teamId] ?? a.teamId).compareTo(names[b.teamId] ?? b.teamId),
+    );
+  }
+  final criterion = criteria.first;
+  final rest = criteria.sublist(1);
+  // Confronto direto: a classificação só dos jogos entre os empatados, pela
+  // pontuação, pelo saldo e pelo placar marcado neles.
+  final List<int> Function(StandingRow) key;
+  if (criterion == StandingsTiebreaker.headToHead) {
+    final mini = _tally([for (final row in rows) row.teamId], played, rules);
+    key = (row) {
+      final m = mini[row.teamId]!;
+      return [m.points, m.goalDifference, m.goalsFor];
+    };
+  } else {
+    key = (row) => [_measure(row, criterion)];
+  }
+  int compare(List<int> a, List<int> b) {
+    for (var i = 0; i < a.length; i++) {
+      final result = b[i].compareTo(a[i]);
+      if (result != 0) return result;
+    }
+    return 0;
+  }
+
+  final keyed = [for (final row in rows) (row, key(row))]
+    ..sort((a, b) => compare(a.$2, b.$2));
+  // Cada grupo de empatados neste critério segue para os próximos.
+  final result = <StandingRow>[];
+  var start = 0;
+  for (var i = 1; i <= keyed.length; i++) {
+    if (i < keyed.length && compare(keyed[i].$2, keyed[start].$2) == 0) {
+      continue;
+    }
+    result.addAll(
+      _rank(
+        [for (final (row, _) in keyed.sublist(start, i)) row],
+        rest,
+        played: played,
+        rules: rules,
+        names: names,
+      ),
+    );
+    start = i;
+  }
+  return result;
+}
+
+int _measure(StandingRow row, StandingsTiebreaker tiebreaker) =>
+    switch (tiebreaker) {
+      StandingsTiebreaker.points => row.points,
+      StandingsTiebreaker.wins => row.wins,
+      StandingsTiebreaker.scoreDifference => row.goalDifference,
+      StandingsTiebreaker.scoreFor => row.goalsFor,
+      // Pontos dentro dos sets (vôlei).
+      StandingsTiebreaker.pointDifference => row.pointDifference,
+      // Resolvido em [_rank], com os jogos entre os empatados.
+      StandingsTiebreaker.headToHead => 0,
+    };
 
 /// Compara times de grupos diferentes (os de tamanhos diferentes também):
 /// pontos por jogo, saldo por jogo, gols por jogo e vitórias.
