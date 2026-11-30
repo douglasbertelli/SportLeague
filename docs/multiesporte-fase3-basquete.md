@@ -150,6 +150,18 @@ basquete aparece para o usuário.
   empate vai para a prorrogação).
 - Sem suspensão por cartão.
 
+> **Como ficou:** o lançamento do resultado do campeonato (app e site) usa o
+> mesmo editor por período: no basquete, os quartos, com a partida
+> terminada e a prorrogação só com empate. O placar do jogo sai de
+> `SportRules.periodsResult` (app) / `periodsResult` (site): sets vencidos
+> no vôlei, a soma no basquete — no site, a ação do campeonato contava
+> sets vencidos para avançar o mata-mata e agora usa a soma no basquete.
+> A classificação já usava `basketballStandings` (2/1 e confronto direto);
+> as siglas saíram das regras: SG (futebol), SS (vôlei) e SC (basquete) no
+> app; no site, GP/GC/SG, SP/SC/SS e PP/PC/SC. A descrição do mata-mata vem
+> de `knockoutDescription` ("empate vai para a prorrogação" no basquete).
+> A suspensão por cartão já não aparecia (o basquete não tem cartão).
+
 ### Etapa 5 — Súmula e rankings do basquete (app e site)
 
 - Súmula com pontos, rebotes e assistências; rankings do time e do

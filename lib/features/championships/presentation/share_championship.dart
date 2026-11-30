@@ -337,7 +337,7 @@ class ChampionshipShareCard extends StatelessWidget {
           if (t.status == EntryStatus.accepted) t.id,
       ];
       body = _MiniTable(
-        differenceLabel: championship.rules.sets != null ? 'SS' : 'SG',
+        differenceLabel: championship.rules.differenceLabel,
         rows: standings(
           ids,
           matches,
@@ -358,7 +358,7 @@ class ChampionshipShareCard extends StatelessWidget {
             SizedBox(
               width: labels.length == 1 ? 312 : 150,
               child: _MiniTable(
-                differenceLabel: championship.rules.sets != null ? 'SS' : 'SG',
+                differenceLabel: championship.rules.differenceLabel,
                 title: 'Grupo $label',
                 compact: true,
                 rows: standings(

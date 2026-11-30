@@ -225,10 +225,10 @@ class _ChampionshipFormPageState extends ConsumerState<ChampionshipFormPage> {
                         value: format,
                         title: Text(format.label),
                         subtitle: Text(
-                          // Sem empate no vôlei: nada de pênaltis.
-                          _rules.sets != null &&
-                                  format == ChampionshipFormat.knockout
-                              ? 'Jogos eliminatórios até a final'
+                          // O empate do mata-mata é de cada esporte:
+                          // pênaltis, prorrogação ou nenhum (vôlei).
+                          format == ChampionshipFormat.knockout
+                              ? _rules.knockoutDescription
                               : format.description,
                         ),
                       ),

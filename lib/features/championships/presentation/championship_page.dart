@@ -398,29 +398,27 @@ class _ChampionshipPageState extends ConsumerState<ChampionshipPage> {
     List<ChampionshipMatch> matches,
     Map<String, ChampionshipTeam> teams,
   ) async {
-    // Vôlei: o placar é em sets (a partida terminada), sem pênaltis.
-    final setRules = championship.rules.sets;
+    // Vôlei e basquete: o placar é por período (sets, quartos), com a
+    // partida terminada e sem pênaltis.
+    final rules = championship.rules;
     List<(int, int)>? setScores;
     _ScoreResult? result;
-    if (setRules != null) {
-      final bestOf =
-          championship.bestOf ??
-          setRules.defaultBestOf[championship.modality] ??
-          5;
+    if (rules.hasPeriodScores) {
       setScores = await showSetsEditor(
         context,
         modality: championship.modality,
-        bestOf: bestOf,
+        bestOf: championship.bestOf,
         initial: match.setScores,
         firstName: teams[match.homeId]!.name,
         secondName: teams[match.awayId]!.name,
         requireComplete: true,
       );
       if (setScores == null) return;
-      final won = setRules.matchResult(
+      // Sets vencidos no vôlei; a soma dos quartos no basquete.
+      final won = rules.periodsResult(
         setScores,
         modality: championship.modality,
-        bestOf: bestOf,
+        bestOf: championship.bestOf,
       )!;
       result = (
         home: won.a,
@@ -704,7 +702,7 @@ class _TableTab extends StatelessWidget {
           ChampionshipFormat.league ||
           ChampionshipFormat.leagueKnockout => _StandingsTable(
             allowsDraw: championship.rules.allowsDraw,
-            differenceLabel: championship.rules.sets != null ? 'SS' : 'SG',
+            differenceLabel: championship.rules.differenceLabel,
             title: championship.format == ChampionshipFormat.leagueKnockout
                 ? 'Liga (passam ${championship.knockoutQualifiers})'
                 : null,
@@ -729,9 +727,7 @@ class _TableTab extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 16),
                   child: _StandingsTable(
                     allowsDraw: championship.rules.allowsDraw,
-                    differenceLabel: championship.rules.sets != null
-                        ? 'SS'
-                        : 'SG',
+                    differenceLabel: championship.rules.differenceLabel,
                     title: 'Grupo $label',
                     qualifiers: championship.qualifiersPerGroup,
                     rows: standings(
@@ -756,9 +752,7 @@ class _TableTab extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 16),
                   child: _StandingsTable(
                     allowsDraw: championship.rules.allowsDraw,
-                    differenceLabel: championship.rules.sets != null
-                        ? 'SS'
-                        : 'SG',
+                    differenceLabel: championship.rules.differenceLabel,
                     title:
                         'Melhores ${layout.qualifiers + 1}º colocados '
                         '(passam ${layout.missing})',
@@ -818,8 +812,8 @@ class _StandingsTable extends StatelessWidget {
   /// Quantos passam (destacados).
   final int? qualifiers;
 
-  /// Coluna de empates (no vôlei não há) e a sigla do saldo: SG (gols) ou
-  /// SS (sets).
+  /// Coluna de empates (no vôlei e no basquete não há) e a sigla do saldo:
+  /// SG (gols), SS (sets) ou SC (cestas).
   final bool allowsDraw;
   final String differenceLabel;
 
@@ -1175,7 +1169,8 @@ class _MatchTile extends StatelessWidget {
       ),
     );
 
-    // Pênaltis no futebol; no vôlei, o placar de cada set.
+    // Pênaltis no futebol; no vôlei e no basquete, o placar de cada set ou
+    // quarto.
     final penalties = match.homePenalties != null
         ? ' (${match.homePenalties} x ${match.awayPenalties} pên.)'
         : switch (match.setScores) {
