@@ -105,6 +105,21 @@ basquete aparece para o usuário.
   não está empatado e que a prorrogação só existe depois de um empate.
 - Testada num bloco desfeito antes de aplicar; aplicada só com confirmação.
 
+> **Como ficou:** duas migrations. `basketball_modalities` só cria os
+> valores `basketball_court` e `basketball_3x3` (aplicada antes, porque
+> valor novo de enum não pode ser usado na mesma transação).
+> `basketball_quarters` liga as modalidades ao basquete, cria a súmula
+> (`points` até 199, `rebounds` e `assists` até 99), a tabela
+> `modality_quarter_rules` (4 quartos de 10 min na quadra, 1 período no
+> 3x3, prorrogação de 5) e `private.quarters_result`, que confere os
+> períodos (inteiros de 0 a 199, prorrogação só depois de empate) e devolve
+> a soma. Os gatilhos `apply_game_sets` e `apply_match_sets` passam a olhar
+> o esporte: no basquete, o placar é a soma dos quartos, sem melhor de e
+> sem pênaltis. A partida em andamento (ou empatada à espera da
+> prorrogação) vale, como no vôlei. Testada num bloco desfeito: soma,
+> prorrogação, 3x3, valores inválidos, time só com modalidades do basquete,
+> jogo, campeonato, e o vôlei e o futebol iguais.
+
 ### Etapa 3 — Placar por quarto (app e site)
 
 - O placar ao vivo do vôlei (`LiveSetsScore` e o do site) passa a servir
