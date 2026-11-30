@@ -13,6 +13,7 @@ import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/loading_button.dart';
 import '../../teams/data/team_repository.dart';
+import '../../teams/presentation/team_logo.dart' show initialOf;
 import '../data/athlete_repository.dart';
 import '../domain/athlete.dart';
 import '../../sports/domain/sport_rules.dart';
@@ -48,20 +49,12 @@ class _AthleteFormPageState extends ConsumerState<AthleteFormPage> {
   /// Atleta já salvo: o recebido para edição ou o criado nesta tela (se o
   /// envio da foto falhar, salvar de novo atualiza em vez de duplicar).
   late Athlete? _saved = widget.athlete;
-  bool _photoMissing = false;
 
   /// Tentou salvar sem a posição (obrigatória).
   bool _positionMissing = false;
   bool _loading = false;
 
   bool get _isEditing => widget.athlete != null;
-
-  /// A foto do perfil do jogador vinculado também vale (quem entrou pelo
-  /// convite não tem foto de atleta).
-  bool get _hasPhoto =>
-      _newPhoto != null ||
-      (!_removePhoto &&
-          (_saved?.photoPath != null || _saved?.profilePhotoUrl != null));
 
   @override
   void dispose() {
@@ -111,11 +104,8 @@ class _AthleteFormPageState extends ConsumerState<AthleteFormPage> {
     if (_takenNumbers[int.tryParse(_numberController.text)] case final name?) {
       showErrorSnackBar(context, 'Número já usado por $name');
     }
-    setState(() {
-      _photoMissing = !_hasPhoto;
-      _positionMissing = _position == null;
-    });
-    if (_loading || !fieldsValid || !_hasPhoto || _position == null) return;
+    setState(() => _positionMissing = _position == null);
+    if (_loading || !fieldsValid || _position == null) return;
     final teamId =
         widget.athlete?.teamId ?? ref.read(selectedTeamProvider).value?.id;
     final ownerId = ref.read(currentUserIdProvider);
@@ -278,10 +268,9 @@ class _AthleteFormPageState extends ConsumerState<AthleteFormPage> {
             image: _newPhoto,
             url: _removePhoto ? null : _saved?.photoUrl,
             placeholderIcon: Icons.person_outline,
+            // Foto opcional: sem ela, a inicial do nome.
+            placeholderText: initialOf(_nameController.text),
             enabled: !_loading,
-            errorText: _photoMissing && !_hasPhoto
-                ? 'Adicione a foto do atleta'
-                : null,
             onPicked: (image) => setState(() {
               _newPhoto = image;
               _removePhoto = false;
@@ -307,6 +296,8 @@ class _AthleteFormPageState extends ConsumerState<AthleteFormPage> {
             children: [
               TextFormField(
                 controller: _nameController,
+                // A inicial do círculo acompanha o nome (sem foto).
+                onChanged: (_) => setState(() {}),
                 readOnly: _isLinked,
                 enabled: !_isLinked,
                 decoration: InputDecoration(

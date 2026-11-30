@@ -93,6 +93,7 @@ class PhotoPicker extends ConsumerWidget {
     required this.image,
     required this.url,
     required this.placeholderIcon,
+    this.placeholderText,
     required this.onPicked,
     required this.onRemoved,
     this.enabled = true,
@@ -108,6 +109,9 @@ class PhotoPicker extends ConsumerWidget {
   final PickedImage? image;
   final String? url;
   final IconData placeholderIcon;
+
+  /// Sem foto, este texto (ex.: a inicial do nome) no lugar do ícone.
+  final String? placeholderText;
   final ValueChanged<PickedImage> onPicked;
   final VoidCallback onRemoved;
   final bool enabled;
@@ -162,7 +166,17 @@ class PhotoPicker extends ConsumerWidget {
                 CircleImage(
                   image: provider,
                   radius: 48,
-                  placeholder: Icon(placeholderIcon, size: 40),
+                  placeholder: switch (placeholderText) {
+                    final text? when text.isNotEmpty => Text(
+                      text,
+                      style: const TextStyle(
+                        fontSize: 40,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                      ),
+                    ),
+                    _ => Icon(placeholderIcon, size: 40),
+                  },
                   whole: cropSquare,
                 ),
                 Positioned(

@@ -542,7 +542,10 @@ class _StatsSection extends ConsumerWidget {
                   ListTile(
                     // Símbolo do adversário; o resultado (V, E, D) vai junto
                     // do placar.
-                    leading: TeamLogo.url(logoUrl: game.opponentLogoUrl),
+                    leading: TeamLogo.url(
+                      logoUrl: game.opponentLogoUrl,
+                      name: game.opponent,
+                    ),
                     title: OpponentWithSide(
                       opponent: game.opponent,
                       isHome: game.isHome,
@@ -572,7 +575,10 @@ class _StatsSection extends ConsumerWidget {
                   const _SectionTitle('Próximos jogos'),
                   for (final game in stats.upcoming)
                     ListTile(
-                      leading: TeamLogo.url(logoUrl: game.opponentLogoUrl),
+                      leading: TeamLogo.url(
+                        logoUrl: game.opponentLogoUrl,
+                        name: game.opponent,
+                      ),
                       title: OpponentWithSide(
                         opponent: game.opponent,
                         isHome: game.isHome,
@@ -675,7 +681,11 @@ class _UpcomingGameSheet extends StatelessWidget {
                 child: Text('×', style: theme.textTheme.headlineSmall),
               ),
               side(
-                TeamLogo.url(logoUrl: game.opponentLogoUrl, radius: 28),
+                TeamLogo.url(
+                  logoUrl: game.opponentLogoUrl,
+                  name: game.opponent,
+                  radius: 28,
+                ),
                 game.opponent,
               ),
             ],

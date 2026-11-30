@@ -435,7 +435,11 @@ class ChampionshipShareCard extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      TeamLogo.url(logoUrl: champion.logoUrl, radius: 24),
+                      TeamLogo.url(
+                        logoUrl: champion.logoUrl,
+                        name: champion.name,
+                        radius: 24,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -544,7 +548,11 @@ class _MiniTable extends StatelessWidget {
                     ),
                   ),
                 ),
-                TeamLogo.url(logoUrl: teams[row.teamId]?.logoUrl, radius: 9),
+                TeamLogo.url(
+                  logoUrl: teams[row.teamId]?.logoUrl,
+                  name: teams[row.teamId]?.name,
+                  radius: 9,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -592,7 +600,7 @@ class _FinalLine extends StatelessWidget {
     Widget side(ChampionshipTeam? team) => Expanded(
       child: Column(
         children: [
-          TeamLogo.url(logoUrl: team?.logoUrl, radius: 26),
+          TeamLogo.url(logoUrl: team?.logoUrl, name: team?.name, radius: 26),
           const SizedBox(height: 6),
           Text(
             team?.name ?? 'A definir',

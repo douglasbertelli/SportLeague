@@ -754,7 +754,7 @@ class _TeamSide extends StatelessWidget {
         ],
       ),
     );
-    final logo = TeamLogo.url(logoUrl: logoUrl, radius: 24);
+    final logo = TeamLogo.url(logoUrl: logoUrl, name: name, radius: 24);
 
     final side = Semantics(
       container: true,

@@ -136,7 +136,10 @@ class GuestTeamsTab extends ConsumerWidget {
                   for (final guest in guests)
                     Card(
                       child: ListTile(
-                        leading: TeamLogo.url(logoUrl: guest.logoUrl),
+                        leading: TeamLogo.url(
+                          logoUrl: guest.logoUrl,
+                          name: guest.name,
+                        ),
                         title: Text(guest.name),
                         subtitle: Text(guest.modality.label),
                         trailing: IconButton(
