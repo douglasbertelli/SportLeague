@@ -110,6 +110,43 @@ class SportRules {
   /// basquete), e não gol a gol.
   bool get hasPeriodScores => sets != null || quarters != null;
 
+  /// Sigla do saldo na classificação: SG (gols), SS (sets) ou SC (cestas).
+  String get differenceLabel => switch (sport) {
+    Sport.football => 'SG',
+    Sport.volleyball => 'SS',
+    Sport.basketball => 'SC',
+  };
+
+  /// Descrição do mata-mata: como o empate se resolve no esporte.
+  String get knockoutDescription => switch (knockoutTiebreak) {
+    KnockoutTiebreak.penalties =>
+      'Jogos eliminatórios até a final; empate vai para os pênaltis',
+    KnockoutTiebreak.overtime =>
+      'Jogos eliminatórios até a final; empate vai para a prorrogação',
+    KnockoutTiebreak.none => 'Jogos eliminatórios até a final',
+  };
+
+  /// Placar final da partida a partir dos [periods] (sets vencidos no vôlei,
+  /// a soma dos quartos no basquete); nulo se a partida não terminou ou se o
+  /// esporte não tem placar por período. [bestOf]: só no vôlei.
+  ({int a, int b})? periodsResult(
+    List<(int, int)> periods, {
+    required Modality? modality,
+    int? bestOf,
+  }) {
+    if (quarters case final quarters?) {
+      return quarters.matchResult(periods, modality: modality);
+    }
+    if (sets case final sets?) {
+      return sets.matchResult(
+        periods,
+        modality: modality,
+        bestOf: bestOf ?? sets.defaultBestOf[modality] ?? 5,
+      );
+    }
+    return null;
+  }
+
   /// Duração sugerida de cada período na [modality].
   int periodMinutesFor(Modality? modality) =>
       periodMinutes[modality] ?? fallbackPeriodMinutes;
