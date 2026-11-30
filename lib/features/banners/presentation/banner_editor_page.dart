@@ -281,7 +281,10 @@ class _BannerEditorState extends ConsumerState<BannerEditor> {
         Widget tile(Game game) => ListTile(
           contentPadding: EdgeInsets.zero,
           selected: game.id != null && game.id == _game?.id,
-          leading: TeamLogo.url(logoUrl: game.opponentLogoFor(teamId)),
+          leading: TeamLogo.url(
+            logoUrl: game.opponentLogoFor(teamId),
+            name: game.opponentNameFor(teamId),
+          ),
           title: Text(game.opponentNameFor(teamId)),
           subtitle: Text(
             [

@@ -2153,7 +2153,9 @@ void main() {
       );
     });
 
-    testWidgets('cadastrar atleta exige a foto', (tester) async {
+    testWidgets('cadastrar atleta sem foto: a inicial no lugar', (
+      tester,
+    ) async {
       final athletes = FakeAthleteRepository({});
       final container = await _container(
         teams: FakeTeamRepository([teamA]),
@@ -2162,11 +2164,20 @@ void main() {
       await _pumpPage(tester, container, const AthleteFormPage());
 
       await tester.enterText(find.byType(TextFormField).first, 'Carlos Lima');
+      await tester.pump();
+      // A foto é opcional: o círculo mostra a inicial do nome.
+      expect(find.text('C'), findsOneWidget);
       await tapSave(tester);
-
-      expect(find.text('Adicione a foto do atleta'), findsOneWidget);
       expect(find.text('Escolha a posição'), findsOneWidget);
       expect(athletes.created, isEmpty);
+
+      await tester.tap(find.text('Posição'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Centroavante'));
+      await tester.pumpAndSettle();
+      await tapSave(tester);
+      expect(athletes.created.single.name, 'Carlos Lima');
+      expect(athletes.created.single.photoPath, isNull);
     });
 
     testWidgets('cadastrar atleta envia a foto e grava o caminho', (

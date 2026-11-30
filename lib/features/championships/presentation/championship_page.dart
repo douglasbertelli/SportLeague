@@ -881,7 +881,11 @@ class _StandingsTable extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    TeamLogo.url(logoUrl: logos[row.teamId], radius: 12),
+                    TeamLogo.url(
+                      logoUrl: logos[row.teamId],
+                      name: names[row.teamId],
+                      radius: 12,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -1148,7 +1152,7 @@ class _MatchTile extends StatelessWidget {
             : MainAxisAlignment.start,
         children: [
           if (!end) ...[
-            TeamLogo.url(logoUrl: team?.logoUrl, radius: 12),
+            TeamLogo.url(logoUrl: team?.logoUrl, name: team?.name, radius: 12),
             const SizedBox(width: 8),
           ],
           Flexible(
@@ -1163,7 +1167,7 @@ class _MatchTile extends StatelessWidget {
           ),
           if (end) ...[
             const SizedBox(width: 8),
-            TeamLogo.url(logoUrl: team?.logoUrl, radius: 12),
+            TeamLogo.url(logoUrl: team?.logoUrl, name: team?.name, radius: 12),
           ],
         ],
       ),
@@ -1489,7 +1493,10 @@ class _TeamsTab extends StatelessWidget {
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
-                                TeamLogo.url(logoUrl: entry.logoUrl),
+                                TeamLogo.url(
+                                  logoUrl: entry.logoUrl,
+                                  name: entry.name,
+                                ),
                                 Positioned(
                                   right: -4,
                                   bottom: -4,
@@ -1506,7 +1513,10 @@ class _TeamsTab extends StatelessWidget {
                               ],
                             ),
                           )
-                        : TeamLogo.url(logoUrl: entry.logoUrl),
+                        : TeamLogo.url(
+                            logoUrl: entry.logoUrl,
+                            name: entry.name,
+                          ),
                     title: Text(entry.name),
                     subtitle: Text(
                       [
@@ -1624,6 +1634,7 @@ class _DrawSheetState extends State<_DrawSheet> {
                             children: [
                               TeamLogo.url(
                                 logoUrl: widget.logos[id],
+                                name: widget.names[id],
                                 radius: 12,
                               ),
                               const SizedBox(width: 8),

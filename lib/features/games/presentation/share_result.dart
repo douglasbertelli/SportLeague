@@ -308,7 +308,7 @@ class _Side extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        TeamLogo.url(logoUrl: logoUrl, radius: 32),
+        TeamLogo.url(logoUrl: logoUrl, name: name, radius: 32),
         const SizedBox(height: 8),
         Text(
           name,

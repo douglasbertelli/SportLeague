@@ -171,7 +171,11 @@ class _ChampionshipSignupCardState
               for (final request in pending)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: TeamLogo.url(logoUrl: request.logoUrl, radius: 18),
+                  leading: TeamLogo.url(
+                    logoUrl: request.logoUrl,
+                    name: request.name,
+                    radius: 18,
+                  ),
                   title: Text(request.name),
                   subtitle: Text(
                     request.hasAccount

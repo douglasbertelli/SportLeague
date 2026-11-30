@@ -511,6 +511,7 @@ class _NextGameCardState extends State<_NextGameCard> {
                     children: [
                       TeamLogo.url(
                         logoUrl: game.opponentLogoFor(team.id!),
+                        name: game.opponentNameFor(team.id!),
                         radius: 22,
                       ),
                       const SizedBox(width: 12),
@@ -930,7 +931,7 @@ class _LiveScoreState extends ConsumerState<_LiveScore> {
         message: name,
         child: Column(
           children: [
-            TeamLogo.url(logoUrl: logoUrl, radius: 26),
+            TeamLogo.url(logoUrl: logoUrl, name: name, radius: 26),
             const SizedBox(height: 6),
             Text(
               teamAbbreviation(name),

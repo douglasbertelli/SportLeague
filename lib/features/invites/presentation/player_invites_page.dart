@@ -230,7 +230,10 @@ class _PlayerInvitesPageState extends ConsumerState<PlayerInvitesPage> {
                   child: Column(
                     children: [
                       ListTile(
-                        leading: TeamLogo.url(logoUrl: invite.teamLogoUrl),
+                        leading: TeamLogo.url(
+                          logoUrl: invite.teamLogoUrl,
+                          name: invite.teamName,
+                        ),
                         title: Text(invite.teamName ?? 'Time'),
                         subtitle: Text(
                           'Convidou você em ${formatGameDay(invite.createdAt)}',
@@ -275,7 +278,10 @@ class _PlayerInvitesPageState extends ConsumerState<PlayerInvitesPage> {
             else
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: TeamLogo.url(logoUrl: invite.teamLogoUrl),
+                leading: TeamLogo.url(
+                  logoUrl: invite.teamLogoUrl,
+                  name: invite.teamName,
+                ),
                 title: Text(invite.teamName ?? 'Time'),
                 subtitle: Text(
                   '${invite.isRequest ? 'Seu pedido' : 'Convite'} · '
