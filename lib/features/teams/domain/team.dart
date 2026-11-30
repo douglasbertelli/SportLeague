@@ -20,8 +20,8 @@ enum Sport {
 
 /// Modalidades; cada uma é de um esporte ([sport]). Como os jogos só
 /// acontecem entre times da mesma modalidade, o esporte de um jogo ou
-/// campeonato sai da modalidade. As do vôlei existem no código, mas só
-/// aparecem quando o vôlei entrar em `supportedSports`.
+/// campeonato sai da modalidade. As de um esporte existem no código, mas só
+/// aparecem quando o esporte entrar em `supportedSports` (o basquete, ainda não).
 enum Modality {
   futsal('Futsal', Sport.football),
   society('Society', Sport.football),
@@ -29,7 +29,9 @@ enum Modality {
   beach('Areia', Sport.football),
   challenge('Desafio', Sport.football),
   volleyballIndoor('Quadra', Sport.volleyball, 'volleyball_indoor'),
-  volleyballBeach('Praia', Sport.volleyball, 'volleyball_beach');
+  volleyballBeach('Praia', Sport.volleyball, 'volleyball_beach'),
+  basketballCourt('Quadra', Sport.basketball, 'basketball_court'),
+  basketball3x3('3x3', Sport.basketball, 'basketball_3x3');
 
   const Modality(this.label, this.sport, [this._key]);
 

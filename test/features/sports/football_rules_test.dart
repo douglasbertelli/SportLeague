@@ -15,7 +15,7 @@ void main() {
   const rules = footballRules;
 
   group('modalidades', () {
-    test('as cinco de antes são do futebol; o vôlei tem as dele', () {
+    test('as cinco de antes são do futebol; vôlei e basquete têm as deles', () {
       for (final modality in _footballModalities) {
         expect(modality.sport, Sport.football, reason: modality.name);
       }
@@ -24,7 +24,10 @@ void main() {
         Modality.volleyballIndoor,
         Modality.volleyballBeach,
       ]);
-      expect(Modality.of(Sport.basketball), isEmpty);
+      expect(Modality.of(Sport.basketball), [
+        Modality.basketballCourt,
+        Modality.basketball3x3,
+      ]);
     });
   });
 
@@ -166,15 +169,20 @@ void main() {
 
   group('esporte de time, jogo e campeonato', () {
     test('listas de escolha só com as modalidades dos esportes liberados', () {
-      // Futebol e vôlei (liberado no build +8), nessa ordem.
-      expect(availableModalities, Modality.values);
+      // Futebol e vôlei (liberado no build +8), nessa ordem; sem o basquete.
+      expect(availableModalities, [
+        ..._footballModalities,
+        Modality.volleyballIndoor,
+        Modality.volleyballBeach,
+      ]);
     });
 
-    test('futebol e vôlei liberados; o basquete ainda sem regras', () {
+    test('futebol e vôlei liberados; o basquete com regras, mas sem liberar', () {
       expect(supportedSports, [Sport.football, Sport.volleyball]);
       expect(rulesFor(Sport.football), same(footballRules));
       expect(rulesFor(Sport.volleyball), same(volleyballRules));
-      expect(() => rulesFor(Sport.basketball), throwsUnsupportedError);
+      expect(rulesFor(Sport.basketball), same(basketballRules));
+      expect(supportedSports, isNot(contains(Sport.basketball)));
       expect(rulesForModality(null), same(footballRules));
     });
 
