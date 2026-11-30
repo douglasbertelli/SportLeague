@@ -23,7 +23,7 @@ void main() {
       Modality.basketballCourt,
       Modality.basketball3x3,
     ]);
-    expect(Modality.basketballCourt.label, 'Quadra');
+    expect(Modality.basketballCourt.label, '5x5');
     expect(Modality.basketball3x3.label, '3x3');
     expect(Modality.basketballCourt.key, 'basketball_court');
     expect(Modality.basketball3x3.key, 'basketball_3x3');
