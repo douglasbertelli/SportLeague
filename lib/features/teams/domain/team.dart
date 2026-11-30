@@ -30,7 +30,7 @@ enum Modality {
   challenge('Desafio', Sport.football),
   volleyballIndoor('Quadra', Sport.volleyball, 'volleyball_indoor'),
   volleyballBeach('Praia', Sport.volleyball, 'volleyball_beach'),
-  basketballCourt('Quadra', Sport.basketball, 'basketball_court'),
+  basketballCourt('5x5', Sport.basketball, 'basketball_court'),
   basketball3x3('3x3', Sport.basketball, 'basketball_3x3');
 
   const Modality(this.label, this.sport, [this._key]);
