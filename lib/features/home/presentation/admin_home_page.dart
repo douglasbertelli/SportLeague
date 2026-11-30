@@ -7,6 +7,7 @@ import '../../games/presentation/games_tab.dart';
 import '../../notifications/presentation/notifications_page.dart';
 import '../../profile/domain/profile.dart';
 import '../../profile/presentation/profile_tab.dart';
+import '../../sports/presentation/sport_picker.dart';
 import '../../teams/data/team_repository.dart';
 import '../../teams/domain/team.dart';
 import '../../teams/presentation/team_search_page.dart';
@@ -44,8 +45,9 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final volleyball =
-        ref.watch(selectedTeamProvider).value?.sport == Sport.volleyball;
+    // A aba Jogos com a bola do esporte do time ativo.
+    final sport =
+        ref.watch(selectedTeamProvider).value?.sport ?? Sport.football;
     // Um pedido para abrir a aba Jogos (aviso do Início ou uma notificação)
     // também troca para ela.
     ref.listen(gamesTabRequestProvider, (_, request) {
@@ -85,10 +87,13 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage> {
         destinations: [
           for (final tab in _tabs)
             // Jogos com a bola do esporte do time ativo.
-            if (tab.label == 'Jogos' && volleyball)
+            if (tab.label == 'Jogos' && sport != Sport.football)
               NavigationDestination(
-                icon: const Icon(Icons.sports_volleyball_outlined),
-                selectedIcon: const Icon(Icons.sports_volleyball),
+                icon: Icon(switch (sport) {
+                  Sport.volleyball => Icons.sports_volleyball_outlined,
+                  _ => Icons.sports_basketball_outlined,
+                }),
+                selectedIcon: Icon(sportIcon(sport)),
                 label: tab.label,
               )
             else

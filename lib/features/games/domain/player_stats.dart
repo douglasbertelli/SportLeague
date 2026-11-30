@@ -174,7 +174,8 @@ class AthleteTotals {
     position: map['position'] as String?,
     games: map['games'] as int? ?? 0,
     goals: map['goals'] as int? ?? 0,
-    assists: map['assists'] as int? ?? 0,
+    // No basquete, as assistências só existem na súmula genérica (`stats`).
+    assists: statsTotal(map, 'assists'),
     yellowCards: map['yellow_cards'] as int? ?? 0,
     redCards: map['red_cards'] as int? ?? 0,
     bestPlayer: map['best_player'] as int? ?? 0,
@@ -229,3 +230,11 @@ class MyTeamTotals {
   final String? teamLogoUrl;
   final AthleteTotals totals;
 }
+
+/// Total da estatística [key] numa linha de totais: a soma da súmula genérica
+/// (`stats`) quando tem a chave; senão, a coluna do futebol. No basquete, as
+/// assistências só existem em `stats` (a coluna fica zerada).
+int statsTotal(Map<String, dynamic> map, String key) =>
+    ((map['stats'] as Map<String, dynamic>?)?[key] as num?)?.toInt() ??
+    (map[key] as num?)?.toInt() ??
+    0;

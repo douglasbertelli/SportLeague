@@ -745,6 +745,8 @@ const basketballRules = SportRules(
       shortLabel: 'Pontos',
       totalsLabel: 'Pontos',
       unit: ScoreUnit('ponto', 'pontos'),
+      // O banco aceita até 199 pontos por jogo no basquete.
+      max: 199,
       emphasis: StatEmphasis.primary,
     ),
     StatDef(

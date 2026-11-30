@@ -93,7 +93,8 @@ class StatsPlayer {
     teamName: map['team_name'] as String? ?? '',
     logoUrl: map['logo_url'] as String?,
     goals: (map['goals'] as num?)?.toInt() ?? 0,
-    assists: (map['assists'] as num?)?.toInt() ?? 0,
+    // No basquete, as assistências só existem na súmula genérica (`stats`).
+    assists: statsTotal(map, 'assists'),
     yellowCards: (map['yellow_cards'] as num?)?.toInt() ?? 0,
     redCards: (map['red_cards'] as num?)?.toInt() ?? 0,
     bestPlayer: (map['best_player'] as num?)?.toInt() ?? 0,
