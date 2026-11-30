@@ -138,9 +138,11 @@ class _GameCardState extends ConsumerState<GameCard> {
         _GameAction.cancel,
       ],
       // Depois do jogo, o adversário contesta o placar (uma vez por vez). A
-      // contestação é em gols; no vôlei (sets), ainda não.
+      // contestação é em gols; no vôlei e no basquete (por período), ainda não.
       GameStatus.scheduled
-          when _game.hasScore && dispute == null && _game.rules.sets == null =>
+          when _game.hasScore &&
+              dispute == null &&
+              !_game.rules.hasPeriodScores =>
         const [_GameAction.contest],
       GameStatus.scheduled => const [],
     };
@@ -208,8 +210,9 @@ class _GameCardState extends ConsumerState<GameCard> {
 
   /// Placar do ponto de vista de quem marcou (o único que lança).
   Future<void> _enterScore() async {
-    // Vôlei: o placar é em sets, com a partida terminada.
-    if (_game.rules.sets != null) {
+    // Vôlei e basquete: o placar é por período (sets, quartos), com a
+    // partida terminada.
+    if (_game.rules.hasPeriodScores) {
       final sets = await showSetsSheet(
         context,
         game: _game,

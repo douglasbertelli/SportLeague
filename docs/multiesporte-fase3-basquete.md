@@ -128,6 +128,21 @@ basquete aparece para o usuário.
   prorrogação.
 - O botão Lance continua escondido (o basquete não tem lances ao vivo).
 
+> **Como ficou:** o lançamento em sets do vôlei (`sets_sheet.dart` no app,
+> `sets-form.tsx` no site) passou a servir aos dois esportes, pelas regras:
+> no basquete, o título é "Placar por quarto", cada linha tem o nome do
+> período ("1º quarto", "Tempo normal" no 3x3, "Prorrogação"), o botão
+> "Adicionar prorrogação" só aparece com o tempo normal empatado, os campos
+> aceitam até 199 e o placar final exige o tempo normal completo e sem
+> empate. O placar ao vivo mostra a soma em "pontos", os quartos e o aviso
+> "Empatado: vai para a prorrogação". `SportRules.hasPeriodScores` (app) e
+> `hasPeriodScores` (site) trocaram os `rules.sets != null` do card do
+> Início, do card do jogo e da página do jogo. Mensagens novas para
+> `quarters_invalid` e `quarters_not_for_modality`. No app, os botões de
+> adicionar e tirar o último quebram a linha quando não cabem (o teste
+> pegou "Adicionar prorrogação" estourando a largura). Sem time de basquete
+> liberado, a tela só foi vista pelos testes de widget.
+
 ### Etapa 4 — Campeonato do basquete (app e site)
 
 - Classificação 2/1/0 com confronto direto, saldo de cestas e cestas pró.

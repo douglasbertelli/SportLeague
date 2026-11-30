@@ -602,9 +602,10 @@ class _LiveGameBody extends StatelessWidget {
     final colors = theme.colorScheme;
     final phase = game.clock?.phase;
     final finished = phase == MatchPhase.finished;
-    // Vôlei: placar em sets, sem relógio nem lances ao vivo.
+    // Vôlei e basquete: placar por período (sets, quartos), sem relógio nem
+    // lances ao vivo.
     final rules = game.rules;
-    final hasSets = rules.sets != null;
+    final hasSets = rules.hasPeriodScores;
     final place = switch (game.venue) {
       final venue? => venue.name,
       null => game.location,
@@ -688,7 +689,7 @@ class _LiveGameBody extends StatelessWidget {
                   viewerTeamId: team.id!,
                   clock: clock,
                 ),
-              // A contestação é em gols; no vôlei, ainda não.
+              // A contestação é em gols; no vôlei e no basquete, ainda não.
               if (canManage &&
                   !hasSets &&
                   finished &&

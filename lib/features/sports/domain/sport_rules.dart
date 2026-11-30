@@ -106,6 +106,10 @@ class SportRules {
   /// Modalidades do esporte, na ordem do enum.
   List<Modality> get modalities => Modality.of(sport);
 
+  /// Se o placar é lançado por período (sets do vôlei, quartos do
+  /// basquete), e não gol a gol.
+  bool get hasPeriodScores => sets != null || quarters != null;
+
   /// Duração sugerida de cada período na [modality].
   int periodMinutesFor(Modality? modality) =>
       periodMinutes[modality] ?? fallbackPeriodMinutes;
