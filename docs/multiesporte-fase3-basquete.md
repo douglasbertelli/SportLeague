@@ -187,11 +187,23 @@ basquete aparece para o usuário.
 
 - `supportedSports` ganha o basquete (app e site); o card de esporte
   aparece sozinho.
-- Nova versão do app (`0.1.0+9` ou a próxima) e versão mínima exigindo
-  ela.
+- Nova versão do app (`0.1.0+8`, ainda não publicada, ou a próxima) e
+  versão mínima exigindo ela.
 - Textos da loja e do site promocional.
 - **Ordem da liberação:** publicar o app nas lojas → subir a versão mínima
   → mergear o site.
+
+> **Como ficou:** como o build `0.1.0+8` (com o vôlei) ainda não tinha ido
+> para a loja, o basquete entrou nele: uma versão só com vôlei e basquete,
+> e a versão mínima sobe para 8 depois de publicar. `supportedSports` ganhou
+> o basquete no app e no site; os cards de esporte passam a ter três
+> opções (no site, a grade virou de três colunas). Os testes que diziam
+> "basquete ainda não liberado" passaram a dizer "liberado". A ficha do
+> Google Play cita o basquete (Quadra e 3x3, placar por quarto) e o FAQ do
+> site promocional também; o selo do topo já tinha virado "Esporte amador,
+> do jeito certo". **Ordem da liberação:** (1) publicar o +8 nas lojas;
+> (2) `update public.app_versions set min_build = 8 where platform =
+> 'android';` (3) só então mergear o site, que vai ao ar na hora.
 
 ## Verificação de cada PR
 

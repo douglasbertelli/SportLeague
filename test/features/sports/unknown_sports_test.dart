@@ -73,8 +73,8 @@ void main() {
       expect(isSupportedSportRow({'sport': 'football'}), isTrue);
       // Liberado no build +8.
       expect(isSupportedSportRow({'sport': 'volleyball'}), isTrue);
-      // Conhecido pelo enum, mas ainda não liberado (sem regras).
-      expect(isSupportedSportRow({'sport': 'basketball'}), isFalse);
+      // O basquete também (Etapa 6 da Fase 3).
+      expect(isSupportedSportRow({'sport': 'basketball'}), isTrue);
       expect(isSupportedSportRow({'sport': 'curling'}), isFalse);
       expect(isSupportedSportRow({}), isFalse);
     });
