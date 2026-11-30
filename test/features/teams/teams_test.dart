@@ -415,7 +415,10 @@ void main() {
       expect(team.ageGroup, AgeGroup.master);
       expect(team.foundedOn, DateTime(2015, 3, 8));
       // Master antigo, sem idade gravada: vale a sugerida (35).
-      expect(team.summary, 'Futebol · Futsal, Areia, Desafio · Feminino · Master 35+');
+      expect(
+        team.summary,
+        'Futebol · Futsal, Areia, Desafio · Feminino · Master 35+',
+      );
       expect(team.ageRange, 'A partir de 35 anos');
       expect(team.toMap()['modalities'], ['futsal', 'beach', 'challenge']);
       expect(team.toMap()['founded_on'], '2015-03-08');
@@ -854,11 +857,49 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Amigos FC'), findsNothing);
       // Card como o da escolha de adversário: resumo e cidade.
-      expect(find.text('Futebol · Society · Livre\nCampinas/SP'), findsOneWidget);
+      expect(
+        find.text('Futebol · Society · Livre\nCampinas/SP'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Bola Murcha'));
       await tester.pumpAndSettle();
       expect(find.text('Seguidores'), findsOneWidget);
+    });
+
+    testWidgets('a pesquisa fica no esporte do time ativo', (tester) async {
+      _usePhoneScreen(tester);
+      const hoops = Team(
+        id: 'team-c',
+        ownerId: 'u2',
+        name: 'Cestas FC',
+        sport: Sport.basketball,
+        modalities: {Modality.basketballCourt},
+      );
+      final container = await _container(
+        teams: FakeTeamRepository([teamA, teamB, hoops]),
+      );
+      await _pumpPage(tester, container, const TeamSearchPage());
+      // O time ativo é de futebol: o de basquete não aparece.
+      expect(find.text('Amigos FC'), findsOneWidget);
+      expect(find.text('Cestas FC'), findsNothing);
+
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Basquete'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Basquete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cestas FC'), findsOneWidget);
+      expect(find.text('Amigos FC'), findsNothing);
+
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Vôlei'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Vôlei'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nenhum time de vôlei encontrado.'), findsOneWidget);
+
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Todos'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Todos'));
+      await tester.pumpAndSettle();
+      expect(find.text('Amigos FC'), findsOneWidget);
+      expect(find.text('Cestas FC'), findsOneWidget);
     });
 
     test('números do perfil vêm do banco', () {

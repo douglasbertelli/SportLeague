@@ -127,9 +127,11 @@ class FakeTeamRepository implements TeamRepository {
       teams.where((team) => team.id == teamId).firstOrNull;
 
   @override
-  Future<List<Team>> search(String query) async => [
+  Future<List<Team>> search(String query, {Sport? sport}) async => [
     for (final team in teams)
-      if (team.name.toLowerCase().contains(query.trim().toLowerCase())) team,
+      if ((sport == null || team.sport == sport) &&
+          team.name.toLowerCase().contains(query.trim().toLowerCase()))
+        team,
   ];
 
   /// Números de cada time no perfil; seguidores e seguindo vêm de [follows].

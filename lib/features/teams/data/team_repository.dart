@@ -50,20 +50,20 @@ class TeamRepository {
   }
 
   /// Times da plataforma pelo nome, em ordem alfabética (vazio lista os
-  /// primeiros).
-  Future<List<Team>> search(String query) async {
+  /// primeiros); com [sport], só os desse esporte.
+  Future<List<Team>> search(String query, {Sport? sport}) async {
     // %, _ e \ são curingas do ilike: procurados como texto.
     final term = query.trim().replaceAllMapped(
       RegExp(r'[%_\\]'),
       (match) => '\\${match[0]}',
     );
-    final rows = await _client
+    var request = _client
         .from('teams')
         .select(teamColumns)
         .ilike('name', '%$term%')
-        .isFilter('inactive_at', null)
-        .order('name')
-        .limit(30);
+        .isFilter('inactive_at', null);
+    if (sport != null) request = request.eq('sport', sport.name);
+    final rows = await request.order('name').limit(30);
     return rows.where(isSupportedSportRow).map(Team.fromMap).toList();
   }
 
