@@ -169,20 +169,25 @@ void main() {
 
   group('esporte de time, jogo e campeonato', () {
     test('listas de escolha só com as modalidades dos esportes liberados', () {
-      // Futebol e vôlei (liberado no build +8), nessa ordem; sem o basquete.
+      // Futebol, vôlei e basquete (liberados no build +8), nessa ordem.
       expect(availableModalities, [
         ..._footballModalities,
         Modality.volleyballIndoor,
         Modality.volleyballBeach,
+        Modality.basketballCourt,
+        Modality.basketball3x3,
       ]);
     });
 
-    test('futebol e vôlei liberados; o basquete com regras, mas sem liberar', () {
-      expect(supportedSports, [Sport.football, Sport.volleyball]);
+    test('futebol, vôlei e basquete liberados', () {
+      expect(supportedSports, [
+        Sport.football,
+        Sport.volleyball,
+        Sport.basketball,
+      ]);
       expect(rulesFor(Sport.football), same(footballRules));
       expect(rulesFor(Sport.volleyball), same(volleyballRules));
       expect(rulesFor(Sport.basketball), same(basketballRules));
-      expect(supportedSports, isNot(contains(Sport.basketball)));
       expect(rulesForModality(null), same(footballRules));
     });
 

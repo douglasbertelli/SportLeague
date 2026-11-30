@@ -633,8 +633,8 @@ const volleyballStandings = StandingsRules(
   ],
 );
 
-/// Vôlei (Fase 2, docs/multiesporte-fase2-volei.md). Existe no código, mas só
-/// aparece quando entrar em [supportedSports].
+/// Vôlei (Fase 2, docs/multiesporte-fase2-volei.md). Liberado no build
+/// 0.1.0+8 (Etapa 7).
 const volleyballRules = SportRules(
   sport: Sport.volleyball,
   positions: ['Levantador', 'Oposto', 'Ponteiro', 'Central', 'Líbero'],
@@ -718,8 +718,8 @@ const basketballStandings = StandingsRules(
   ],
 );
 
-/// Basquete (Fase 3, docs/multiesporte-fase3-basquete.md). Existe no código,
-/// mas só aparece quando entrar em [supportedSports].
+/// Basquete (Fase 3, docs/multiesporte-fase3-basquete.md). Liberado no build
+/// 0.1.0+8 (Etapa 6).
 const basketballRules = SportRules(
   sport: Sport.basketball,
   positions: ['Armador', 'Ala-armador', 'Ala', 'Ala-pivô', 'Pivô'],
@@ -793,9 +793,9 @@ const basketballRules = SportRules(
 );
 
 /// Esportes liberados nesta versão (os outros ainda não aparecem no app). O
-/// vôlei foi liberado na Etapa 7 da Fase 2 (build 0.1.0+8); o basquete tem
-/// regras, mas ainda não foi liberado.
-const supportedSports = [Sport.football, Sport.volleyball];
+/// vôlei foi liberado na Etapa 7 da Fase 2 e o basquete na Etapa 6 da Fase 3,
+/// os dois no build 0.1.0+8.
+const supportedSports = [Sport.football, Sport.volleyball, Sport.basketball];
 
 /// Modalidades dos esportes liberados, para as listas de escolha (campeonato,
 /// time fictício). Sem os esportes que ainda não aparecem no app.

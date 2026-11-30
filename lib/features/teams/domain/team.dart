@@ -21,7 +21,7 @@ enum Sport {
 /// Modalidades; cada uma é de um esporte ([sport]). Como os jogos só
 /// acontecem entre times da mesma modalidade, o esporte de um jogo ou
 /// campeonato sai da modalidade. As de um esporte existem no código, mas só
-/// aparecem quando o esporte entrar em `supportedSports` (o basquete, ainda não).
+/// aparecem quando o esporte entrar em `supportedSports`.
 enum Modality {
   futsal('Futsal', Sport.football),
   society('Society', Sport.football),

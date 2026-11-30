@@ -4,19 +4,18 @@ import 'package:sport_league/features/championships/domain/championship_rules.da
 import 'package:sport_league/features/sports/domain/sport_rules.dart';
 import 'package:sport_league/features/teams/domain/team.dart';
 
-/// Regras do basquete (Etapa 1 da Fase 3): existem, mas ainda não estão
-/// liberadas.
+/// Regras do basquete (Etapa 1 da Fase 3), liberado na Etapa 6 (build +8).
 void main() {
   const rules = basketballRules;
   final quarters = basketballRules.quarters!;
 
-  test('com regras, mas ainda não liberado', () {
+  test('liberado (build +8)', () {
     expect(rulesFor(Sport.basketball), same(basketballRules));
     expect(rulesForModality(Modality.basketball3x3), same(basketballRules));
-    expect(supportedSports, isNot(contains(Sport.basketball)));
-    expect(availableModalities, isNot(contains(Modality.basketballCourt)));
-    expect(isSupportedSportRow({'sport': 'basketball'}), isFalse);
-    expect(isSupportedModalityRow({'modality': 'basketball_court'}), isFalse);
+    expect(supportedSports, contains(Sport.basketball));
+    expect(availableModalities, contains(Modality.basketballCourt));
+    expect(isSupportedSportRow({'sport': 'basketball'}), isTrue);
+    expect(isSupportedModalityRow({'modality': 'basketball_court'}), isTrue);
   });
 
   test('modalidades: quadra e 3x3, com a chave do banco', () {
