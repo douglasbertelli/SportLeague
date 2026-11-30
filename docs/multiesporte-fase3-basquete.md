@@ -169,6 +169,20 @@ basquete aparece para o usuário.
 - Totais do jogador pela súmula genérica (já servem ao basquete; conferir
   com testes).
 
+> **Como ficou:** a súmula e os rankings já eram genéricos (saem de
+> `rules.stats` e `rules.rankings`). O que faltava: as **assistências** do
+> basquete só existem na súmula genérica (`stats`), porque a coluna
+> `assists` é sincronizada só no futebol. App (`statsTotal` nos totais do
+> atleta e do campeonato) e site (`columnValue`, `totalValue` e a súmula)
+> passaram a ler `stats` primeiro e a coluna só como reserva — no futebol
+> os dois números são iguais desde a migration `sport_stats`. Os pontos do
+> basquete vão até 199 por jogo, como no banco. A aba Jogos mostra a bola
+> de basquete. Conferido num bloco desfeito no banco: súmula com pontos,
+> rebotes e assistências, recusa de gol e de 200 pontos, `add_player_stat`
+> parando em 199 e `team_player_totals` somando tudo em `stats`. Os fundos
+> de banner temáticos do basquete ficam para depois (o basquete usa os
+> fundos comuns).
+
 ### Etapa 6 — Liberar o basquete
 
 - `supportedSports` ganha o basquete (app e site); o card de esporte
