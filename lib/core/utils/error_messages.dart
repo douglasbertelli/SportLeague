@@ -77,14 +77,22 @@ String friendlyErrorMessage(Object error) {
           'pontos de diferença, e o último é o tie-break.';
     }
     if (error.message.contains('sets_required')) {
-      return 'No vôlei, lance o placar de cada set.';
+      return 'Lance o placar de cada set (ou quarto, no basquete).';
     }
     if (error.message.contains('sets_no_penalties')) {
-      return 'O vôlei não tem pênaltis.';
+      return 'O vôlei e o basquete não têm pênaltis.';
     }
     if (error.message.contains('sets_not_for_sport') ||
         error.message.contains('sets_not_for_modality')) {
       return 'Essa modalidade não tem placar em sets.';
+    }
+    // Placar por quarto do basquete (quarters_result).
+    if (error.message.contains('quarters_invalid')) {
+      return 'Confira o placar dos quartos: a prorrogação só vale depois de '
+          'um empate.';
+    }
+    if (error.message.contains('quarters_not_for_modality')) {
+      return 'Essa modalidade não tem placar por quarto.';
     }
     if (error.message.contains('stat_unknown') ||
         error.message.contains('stat_invalid')) {
