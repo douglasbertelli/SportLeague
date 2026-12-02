@@ -28,6 +28,7 @@ import '../../cash/presentation/pix_pay_sheet.dart';
 import '../../cash/presentation/receipts_section.dart';
 import '../data/dues_repository.dart';
 import '../domain/team_dues.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Mensalidade do time. Abre no time ativo; quem está em mais de um time
 /// troca pelos chips do topo. O administrador (dono) configura o valor, o
@@ -54,7 +55,7 @@ class _DuesPageState extends ConsumerState<DuesPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Mensalidade')),
       body: teams.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(fundraiserTeamsProvider),
@@ -236,7 +237,7 @@ class _TeamDuesState extends ConsumerState<_TeamDues> {
         AsyncData(value: final payments),
       ) =>
         _content(dues, athletes, payments, isOwner: isOwner, locked: locked),
-      _ => const Center(child: CircularProgressIndicator()),
+      _ => const SkeletonList(padding: EdgeInsets.fromLTRB(16, 8, 16, 32)),
     };
   }
 

@@ -9,6 +9,7 @@ import '../data/team_repository.dart';
 import '../domain/team.dart';
 import '../../sports/domain/sport_rules.dart' show supportedSports;
 import 'team_logo.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Botão de pesquisa da barra superior: abre a pesquisa de times.
 class TeamSearchButton extends StatelessWidget {
@@ -129,7 +130,9 @@ class _TeamSearchPageState extends ConsumerState<TeamSearchPage> {
             );
           }
           if (teams == null) {
-            return const Center(child: CircularProgressIndicator());
+            return const SkeletonList(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 32),
+            );
           }
           if (teams.isEmpty) {
             return ListView(

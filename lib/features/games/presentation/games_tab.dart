@@ -13,6 +13,7 @@ import '../data/games_tab_request.dart';
 import '../domain/game.dart';
 import 'game_card.dart';
 import 'new_friendly.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Aba Jogos do administrador: amistosos do time ativo divididos em Marcados,
 /// Pendentes, Realizados e Cancelados.
@@ -38,7 +39,7 @@ class GamesTab extends ConsumerWidget {
           label: const Text('Erro ao carregar os times. Tentar novamente'),
         ),
       ),
-      _ => const Center(child: CircularProgressIndicator()),
+      _ => const SkeletonList(item: GameCardSkeleton(), count: 3),
     };
   }
 }
@@ -89,7 +90,7 @@ class _GameList extends ConsumerWidget {
             )
           : null,
       body: games.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(item: GameCardSkeleton(), count: 3),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(teamGamesProvider(teamId)),

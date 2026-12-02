@@ -7,6 +7,7 @@ import '../../../core/widgets/theme_mode_button.dart';
 import '../../profile/data/profile_repository.dart';
 import 'admin_home_page.dart';
 import 'player_home_page.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Tela inicial. Todos têm navegação por abas: o administrador e o técnico,
 /// Início, Jogos, Atletas e Perfil; o jogador, Início e Perfil.
@@ -42,7 +43,11 @@ class _HomePageState extends ConsumerState<HomePage> {
         actions: const [ThemeModeButton()],
       ),
       body: profile.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(
+          item: SkeletonBlock(height: 96),
+          spacing: 12,
+          count: 4,
+        ),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(currentProfileProvider),

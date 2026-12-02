@@ -12,6 +12,7 @@ import '../../plans/presentation/plan_gate.dart';
 import '../../profile/data/profile_repository.dart';
 import '../data/championship_repository.dart';
 import '../domain/championship.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Campeonatos que o usuário organiza ou em que um time dele joga. Só o
 /// administrador cria.
@@ -50,7 +51,8 @@ class ChampionshipsPage extends ConsumerWidget {
             )
           : null,
       body: championships.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () =>
+            const SkeletonList(padding: EdgeInsets.fromLTRB(16, 8, 16, 96)),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(myChampionshipsProvider),

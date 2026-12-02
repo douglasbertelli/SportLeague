@@ -11,6 +11,7 @@ import '../../teams/data/team_repository.dart';
 import '../../teams/presentation/no_team_placeholder.dart';
 import '../data/athlete_repository.dart';
 import '../domain/athlete.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Aba Atletas do administrador: atletas do time ativo.
 class AthletesTab extends ConsumerWidget {
@@ -29,7 +30,7 @@ class AthletesTab extends ConsumerWidget {
           label: const Text('Erro ao carregar os times. Tentar novamente'),
         ),
       ),
-      _ => const Center(child: CircularProgressIndicator()),
+      _ => const SkeletonList(header: true),
     };
   }
 }
@@ -54,7 +55,7 @@ class _AthleteList extends ConsumerWidget {
             )
           : null,
       body: athletes.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(header: true),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(teamAthletesProvider(teamId)),

@@ -16,6 +16,7 @@ import '../../teams/presentation/team_logo.dart';
 import '../data/cash_repository.dart';
 import '../domain/team_cash.dart';
 import 'receipts_section.dart';
+import '../../../core/widgets/skeletons.dart';
 
 const _monthNames = [
   'Janeiro',
@@ -51,7 +52,11 @@ class _CashPageState extends ConsumerState<CashPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Caixa')),
       body: teams.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(
+          top: SkeletonBlock(height: 120),
+          item: SkeletonTile(trailing: false),
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 96),
+        ),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(fundraiserTeamsProvider),
@@ -155,7 +160,11 @@ class _TeamCash extends ConsumerWidget {
             )
           : null,
       body: cash.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(
+          top: SkeletonBlock(height: 120),
+          item: SkeletonTile(trailing: false),
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 96),
+        ),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(provider),

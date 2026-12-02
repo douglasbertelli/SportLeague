@@ -15,6 +15,7 @@ import '../../teams/presentation/team_logo.dart';
 import '../data/board_repository.dart';
 import '../domain/board_post.dart';
 import 'post_card.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Argumentos do formulário de publicação.
 typedef BoardFormArgs = ({Team team, BoardPostKind kind});
@@ -42,7 +43,12 @@ class _BoardPageState extends ConsumerState<BoardPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Mural')),
       body: teams.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(
+          item: PostCardSkeleton(),
+          count: 3,
+          spacing: 12,
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 96),
+        ),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(fundraiserTeamsProvider),
@@ -166,7 +172,12 @@ class _TeamBoardState extends ConsumerState<_TeamBoard> {
             )
           : null,
       body: board.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(
+          item: PostCardSkeleton(),
+          count: 3,
+          spacing: 12,
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 96),
+        ),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(teamBoardProvider(team.id!)),
