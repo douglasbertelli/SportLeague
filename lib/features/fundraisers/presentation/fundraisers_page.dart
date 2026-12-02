@@ -15,6 +15,7 @@ import '../../teams/domain/team.dart';
 import '../../teams/presentation/team_logo.dart';
 import '../data/fundraiser_repository.dart';
 import '../domain/fundraiser.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Times em que o usuário vê vaquinhas: os do administrador ou do técnico
 /// (os mesmos do seletor de time) ou os times em que o jogador é atleta.
@@ -46,7 +47,7 @@ class _FundraisersPageState extends ConsumerState<FundraisersPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Vaquinha')),
       body: teams.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(fundraiserTeamsProvider),
@@ -121,7 +122,7 @@ class _TeamFundraisers extends ConsumerWidget {
             )
           : null,
       body: fundraisers.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(teamFundraisersProvider(team.id!)),

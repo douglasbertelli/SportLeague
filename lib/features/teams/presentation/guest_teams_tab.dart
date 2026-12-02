@@ -16,6 +16,7 @@ import '../../games/presentation/guest_team_sheet.dart';
 import '../data/team_repository.dart';
 import '../../sports/domain/sport_rules.dart';
 import 'team_logo.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Cria um time fictício pela aba Fictícios: nome, símbolo e a modalidade
 /// (marcada a do time escolhido).
@@ -103,7 +104,7 @@ class GuestTeamsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final guests = ref.watch(myGuestTeamsProvider);
     return guests.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(),
       error: (_, _) => Center(
         child: TextButton.icon(
           onPressed: () => ref.invalidate(myGuestTeamsProvider),

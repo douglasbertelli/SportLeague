@@ -14,6 +14,7 @@ import '../domain/team.dart';
 import 'guest_teams_tab.dart';
 import 'no_team_placeholder.dart';
 import 'team_logo.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Meus times: escolhe o time ativo, edita e cria times. O administrador tem
 /// também a aba dos times fictícios (adversários fora da plataforma).
@@ -100,7 +101,7 @@ class _MyTeamsList extends ConsumerWidget {
     final selectedId = ref.watch(selectedTeamProvider).value?.id;
 
     return teams.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(),
       error: (_, _) => Center(
         child: TextButton.icon(
           onPressed: () => ref.invalidate(myTeamsProvider),

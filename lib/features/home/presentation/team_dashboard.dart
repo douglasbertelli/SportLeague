@@ -30,6 +30,7 @@ import '../../teams/presentation/team_logo.dart';
 import '../../teams/presentation/team_stats_widgets.dart';
 import 'game_countdown.dart';
 import 'match_clock_panel.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Dashboard do time ativo no Início: o time (com seguidores), o próximo
 /// jogo, o que está pendente, as estatísticas e os últimos jogos.
@@ -182,10 +183,7 @@ class TeamDashboard extends ConsumerWidget {
           const _DashboardTitle('Estatísticas', trailing: SeasonButton()),
           const SizedBox(height: 8),
           if (stats == null)
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const SkeletonZone(child: SkeletonBlock(height: 160))
           else ...[
             StatsGrid(stats: stats, rules: team.rules),
             const SizedBox(height: 8),
@@ -295,10 +293,8 @@ class _MyTeamNumbersState extends ConsumerState<_MyTeamNumbers> {
         ref
             .watch(myTotalsProvider)
             .when(
-              loading: () => const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
-              ),
+              loading: () =>
+                  const SkeletonZone(child: SkeletonBlock(height: 120)),
               error: (_, _) => TextButton.icon(
                 onPressed: () => ref.invalidate(myTotalsProvider),
                 icon: const Icon(Icons.refresh),

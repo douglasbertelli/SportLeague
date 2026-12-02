@@ -26,6 +26,7 @@ import '../../games/domain/player_stats.dart';
 import 'season_button.dart';
 import 'team_logo.dart';
 import 'team_stats_widgets.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Perfil público de um time, em duas abas. Visão geral: capa, seguidores
 /// (com o botão Seguir), técnicos, estatísticas, últimos resultados e
@@ -64,7 +65,7 @@ class TeamProfilePage extends ConsumerWidget {
         ],
       ),
       body: team.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ProfileSkeleton(),
         error: (_, _) => Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(teamByIdProvider(teamId)),

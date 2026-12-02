@@ -17,6 +17,7 @@ import '../../teams/domain/team.dart';
 import '../../teams/presentation/team_logo.dart';
 import '../data/notification_repository.dart';
 import '../domain/app_notification.dart';
+import '../../../core/widgets/skeletons.dart';
 
 /// Sino do topo (todos os perfis) com o número de não lidas; abre a central.
 class NotificationBell extends ConsumerWidget {
@@ -289,8 +290,9 @@ class NotificationsPage extends ConsumerWidget {
             label: const Text('Erro ao carregar. Tentar novamente'),
           ),
         ),
-        AsyncValue(hasValue: false) => const Center(
-          child: CircularProgressIndicator(),
+        AsyncValue(hasValue: false) => const SkeletonList(
+          item: SkeletonTile(trailing: false, subtitleLines: 2),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 32),
         ),
         _ => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
