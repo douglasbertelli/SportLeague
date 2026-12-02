@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/router/routes.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -79,8 +81,10 @@ class _AthleteList extends ConsumerWidget {
                       final count => '$count atletas',
                     }, style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 8),
-                    for (final athlete in athletes)
-                      if (athlete.isActive) _AthleteTile(athlete: athlete),
+                    ...withInlineAds([
+                      for (final athlete in athletes)
+                        if (athlete.isActive) _AthleteTile(athlete: athlete),
+                    ]),
                     // Inativos: fora da escalação, da presença e da
                     // mensalidade; o histórico continua.
                     if (athletes.any((a) => !a.isActive)) ...[

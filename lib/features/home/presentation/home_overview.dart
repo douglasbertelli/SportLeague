@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/router/routes.dart';
 import '../../board/presentation/board_teaser.dart';
 import '../../athletes/data/athlete_repository.dart';
@@ -148,6 +150,7 @@ class _HomeOverviewState extends ConsumerState<HomeOverview> {
           // time em que é atleta, só acompanhando).
           if (profile.hasTeamHome || profile.isPlayer) ...[
             TeamDashboard(onOpenGames: onOpenGames),
+            const InlineAd(padding: EdgeInsets.only(top: 16)),
             const SizedBox(height: 24),
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

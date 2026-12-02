@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/router/routes.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -111,39 +113,43 @@ class _MyTeamsList extends ConsumerWidget {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: [
-                for (final team in teams)
-                  Card(
-                    child: ListTile(
-                      leading: TeamLogo(team: team),
-                      title: Row(
-                        children: [
-                          Flexible(child: Text(team.name)),
-                          if (team.id == selectedId) ...[
-                            const SizedBox(width: 8),
-                            Icon(
-                              Icons.check_circle,
-                              size: 18,
-                              semanticLabel: 'Time escolhido',
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
+                ...withInlineAds([
+                  for (final team in teams)
+                    Card(
+                      child: ListTile(
+                        leading: TeamLogo(team: team),
+                        title: Row(
+                          children: [
+                            Flexible(child: Text(team.name)),
+                            if (team.id == selectedId) ...[
+                              const SizedBox(width: 8),
+                              Icon(
+                                Icons.check_circle,
+                                size: 18,
+                                semanticLabel: 'Time escolhido',
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
+                        subtitle: Text(
+                          [team.summary, ?team.location].join('\n'),
+                        ),
+                        isThreeLine: team.location != null,
+                        trailing: coach
+                            ? null
+                            : IconButton(
+                                tooltip: 'Editar ${team.name}',
+                                icon: const Icon(Icons.edit_outlined),
+                                onPressed: () =>
+                                    context.push(Routes.editTeam, extra: team),
+                              ),
+                        onTap: () => ref
+                            .read(selectedTeamIdProvider.notifier)
+                            .select(team.id!),
                       ),
-                      subtitle: Text([team.summary, ?team.location].join('\n')),
-                      isThreeLine: team.location != null,
-                      trailing: coach
-                          ? null
-                          : IconButton(
-                              tooltip: 'Editar ${team.name}',
-                              icon: const Icon(Icons.edit_outlined),
-                              onPressed: () =>
-                                  context.push(Routes.editTeam, extra: team),
-                            ),
-                      onTap: () => ref
-                          .read(selectedTeamIdProvider.notifier)
-                          .select(team.id!),
                     ),
-                  ),
+                ]),
                 // Inativos: fora das buscas e da troca de time; o histórico
                 // continua. Reativar volta a contar no limite do plano.
                 if (inactive.isNotEmpty) ...[

@@ -1,4 +1,5 @@
 import java.io.FileInputStream
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -17,6 +18,15 @@ val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
+
+// Os --dart-define (env.json) chegam aqui em base64, um "CHAVE=valor" cada.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.map { String(Base64.getDecoder().decode(it)) }
+        ?.filter { it.contains("=") }
+        ?.associate { it.substringBefore("=") to it.substringAfter("=") }
+        ?: emptyMap()
 
 android {
     namespace = "com.sportleague.sport_league"
@@ -41,6 +51,11 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // ID do app no AdMob (ADMOB_ANDROID_APP_ID no env.json). Sem ele, o
+        // ID de teste do Google.
+        manifestPlaceholders["admobAppId"] =
+            dartDefines["ADMOB_ANDROID_APP_ID"]?.takeIf { it.isNotEmpty() }
+                ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
     signingConfigs {

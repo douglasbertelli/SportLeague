@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/media/photo_picker.dart';
 import '../../../core/media/picked_image.dart';
 import '../../../core/router/routes.dart';
@@ -95,6 +97,7 @@ class ProfileTab extends ConsumerWidget {
         ),
       const SizedBox(height: 28),
       _AthleteDataCard(profile: profile),
+      const InlineAd(padding: EdgeInsets.only(top: 16)),
     ];
   }
 }
@@ -179,6 +182,7 @@ class _StaffProfile extends ConsumerWidget {
         ProfileHeader(profile: profile, email: email),
         const SizedBox(height: 16),
         SettingsGroup(items: items),
+        const InlineAd(padding: EdgeInsets.only(top: 16)),
         const SizedBox(height: 16),
         const LegalLinks(),
         const SizedBox(height: 32),

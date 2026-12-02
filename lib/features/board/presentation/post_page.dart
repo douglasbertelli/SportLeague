@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../notifications/domain/app_notification.dart' show timeAgo;
@@ -75,6 +77,7 @@ class _PostPageState extends ConsumerState<PostPage> {
                   const Center(child: CircularProgressIndicator())
                 else
                   const Text('Este aviso não está mais no mural.'),
+                const InlineAd(padding: EdgeInsets.only(top: 16)),
                 const SizedBox(height: 20),
                 Text('Comentários', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/router/routes.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -191,15 +193,28 @@ class _TeamBoardState extends ConsumerState<_TeamBoard> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
               itemCount: board.posts.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) => PostCard(
-                team: team,
-                post: board.posts[index],
-                canManage: board.canManage,
-                onOpen: () => context.push(
-                  Routes.boardPost,
-                  extra: (team: team, postId: board.posts[index].id),
-                ),
-              ),
+              itemBuilder: (context, index) {
+                final card = PostCard(
+                  team: team,
+                  post: board.posts[index],
+                  canManage: board.canManage,
+                  onOpen: () => context.push(
+                    Routes.boardPost,
+                    extra: (team: team, postId: board.posts[index].id),
+                  ),
+                );
+                // Anúncio depois do 2º aviso (ou do único) e a cada 6.
+                final showAd =
+                    index % 6 == 1 || (board.posts.length == 1 && index == 0);
+                if (!showAd) return card;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    card,
+                    const InlineAd(padding: EdgeInsets.only(top: 12)),
+                  ],
+                );
+              },
             ),
           );
         },

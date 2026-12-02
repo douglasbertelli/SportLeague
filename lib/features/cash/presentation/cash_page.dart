@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -186,6 +188,7 @@ class _TeamCash extends ConsumerWidget {
                   isOwner: cash.canManage,
                   allKinds: true,
                 ),
+                const InlineAd(),
                 const SizedBox(height: 8),
                 if (cash.entries.isEmpty)
                   Text(

@@ -24,6 +24,8 @@ dependencies:
   gal: ^2.3.3
   go_router: ^18.1.1
   google_fonts: ^9.0.0
+  # 9.x exige compileSdk 37 (AGP 9.1 vai até o 36).
+  google_mobile_ads: ^8.0.0
   google_sign_in: ^7.2.0
   http: ^1.6.0
   image_picker: ^1.2.4

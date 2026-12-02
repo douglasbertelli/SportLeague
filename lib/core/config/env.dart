@@ -24,6 +24,13 @@ abstract final class Env {
     defaultValue: 'premium',
   );
 
+  /// Blocos de anúncio (banner) do AdMob, um por loja. Vazios, o app usa os
+  /// de teste do Google fora do release; no release, fica sem anúncios.
+  static const admobAndroidBannerId = String.fromEnvironment(
+    'ADMOB_ANDROID_BANNER_ID',
+  );
+  static const admobIosBannerId = String.fromEnvironment('ADMOB_IOS_BANNER_ID');
+
   /// Endereço do site (sportleague-web), usado nos links compartilhados.
   static const webUrl = String.fromEnvironment('WEB_URL');
 

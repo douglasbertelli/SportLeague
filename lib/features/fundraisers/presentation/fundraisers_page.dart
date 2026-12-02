@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/router/routes.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -144,10 +146,10 @@ class _TeamFundraisers extends ConsumerWidget {
                     ref.refresh(teamFundraisersProvider(team.id!).future),
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                  children: [
+                  children: withInlineAds([
                     for (final fundraiser in fundraisers)
                       _FundraiserCard(team: team, fundraiser: fundraiser),
-                  ],
+                  ]),
                 ),
               ),
       ),
