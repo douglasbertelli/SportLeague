@@ -11,12 +11,14 @@ import '../../../core/widgets/confirm_dialog.dart';
 import '../../banners/domain/banner_design.dart';
 import '../../banners/presentation/banner_editor_page.dart';
 import '../../teams/data/team_repository.dart';
+import '../../teams/domain/team.dart' show Modality;
 import '../../teams/presentation/team_logo.dart';
 import '../data/dispute_repository.dart';
 import '../data/game_repository.dart';
 import '../domain/game.dart';
 import '../domain/score_dispute.dart';
 import '../../sports/domain/sport_rules.dart';
+import '../../sports/presentation/sport_picker.dart' show sportIcon;
 import 'contest_score.dart';
 import 'sets_sheet.dart';
 import 'game_sheet_page.dart';
@@ -578,7 +580,7 @@ class _GameCardState extends ConsumerState<GameCard> {
                         ),
                         if (_game.modality case final modality?)
                           _Detail(
-                            icon: Icons.sports_soccer,
+                            icon: sportIcon(modality.sport),
                             text: modality.label,
                           ),
                       ],
@@ -602,10 +604,11 @@ class _GameCardState extends ConsumerState<GameCard> {
                       const SizedBox(height: 8),
                       PresenceSummary(gameId: _game.id!, teamId: viewer),
                     ],
-                    // Vôlei: o placar de cada set.
-                    if (_game.setsLabelFor(viewer) case final sets?) ...[
-                      const SizedBox(height: 4),
-                      Text('Sets: $sets', style: mutedStyle),
+                    // Vôlei e basquete: o placar de cada set ou quarto, em tags.
+                    if (_game.setScoresFor(viewer) case final sets?
+                        when sets.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      PeriodScoreTags(scores: sets, modality: _game.modality),
                     ],
                     if (statusLine != null) ...[
                       const SizedBox(height: 12),
@@ -1130,6 +1133,88 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Placar de cada período em tags ("Q1 25-20", "S2 23-25", "Prorr. 10-8"),
+/// do ponto de vista de quem vê; os que o time venceu ficam destacados.
+class PeriodScoreTags extends StatelessWidget {
+  const PeriodScoreTags({
+    super.key,
+    required this.scores,
+    required this.modality,
+  });
+
+  final List<(int, int)> scores;
+  final Modality? modality;
+
+  /// "S1" (vôlei), "Q1" (basquete), "Prorr." / "Prorr. 2"; no 3x3 (um
+  /// período só), sem nome.
+  String? _name(int number) {
+    final quarters = rulesForModality(modality).quarters;
+    if (quarters == null) return 'S$number';
+    final regular = quarters.regularFor(modality);
+    if (number <= regular) return regular == 1 ? null : 'Q$number';
+    final overtime = number - regular;
+    return overtime == 1 ? 'Prorr.' : 'Prorr. $overtime';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    Widget tag(int index, int mine, int theirs) {
+      final won = mine > theirs;
+      final name = _name(index + 1);
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: won ? colors.primaryContainer : colors.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        // Uma linha só: com muitos períodos, o texto encolhe.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                if (name != null)
+                  TextSpan(
+                    text: '$name ',
+                    style: TextStyle(
+                      color: won
+                          ? colors.onPrimaryContainer
+                          : colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                TextSpan(text: '$mine-$theirs'),
+              ],
+            ),
+            maxLines: 1,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: won ? colors.onPrimaryContainer : colors.onSurface,
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Poucos períodos ficam do tamanho do texto; a partir de 3, dividem a
+    // linha por igual.
+    final share = scores.length >= 3;
+    return Row(
+      mainAxisSize: share ? MainAxisSize.max : MainAxisSize.min,
+      children: [
+        for (final (index, (mine, theirs)) in scores.indexed) ...[
+          if (index > 0) const SizedBox(width: 6),
+          share
+              ? Expanded(child: tag(index, mine, theirs))
+              : tag(index, mine, theirs),
+        ],
+      ],
     );
   }
 }
