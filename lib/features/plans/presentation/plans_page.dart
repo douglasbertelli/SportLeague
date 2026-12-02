@@ -253,6 +253,9 @@ class _PlanCard extends ConsumerWidget {
                   description: _row(feature)?.description,
                   extraTeamCents: price?.extraTeamCents ?? 0,
                 ),
+            // Anúncios só existem no app das lojas, e só no Gratuito.
+            if (isStoreApp && plan != SubscriptionPlan.free)
+              const _AdFreeLine(),
             if (premium && status?.paidPlan == SubscriptionPlan.premium)
               _ManageSubscription(source: status?.billingSource)
             else if (premium && status?.paidPlan != SubscriptionPlan.elite) ...[
@@ -342,6 +345,40 @@ class _FeatureLine extends StatelessWidget {
             textAlign: TextAlign.end,
             style: theme.textTheme.labelLarge?.copyWith(
               color: included ? null : scheme.outline,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Sem anúncios", nos planos pagos (não vem do banco: é só do app).
+class _AdFreeLine extends StatelessWidget {
+  const _AdFreeLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Icon(Icons.check_circle, size: 20, color: scheme.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Sem anúncios', style: theme.textTheme.bodyLarge),
+                Text(
+                  'Use o app sem nenhum anúncio',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

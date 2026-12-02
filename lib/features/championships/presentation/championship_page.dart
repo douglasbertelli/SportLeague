@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/media/photo_picker.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/supabase/supabase_providers.dart';
@@ -777,6 +779,7 @@ class _TableTab extends StatelessWidget {
           ),
           ChampionshipFormat.knockout => const SizedBox.shrink(),
         },
+        const InlineAd(),
         if (knockout.isNotEmpty) ...[
           if (championship.format != ChampionshipFormat.knockout)
             Padding(
@@ -1098,7 +1101,9 @@ class _MatchesTab extends StatelessWidget {
               ),
             ),
           ),
-        for (final match in sorted) ...[
+        for (final (index, match) in sorted.indexed) ...[
+          // Anúncio depois do 4º jogo e a cada 10.
+          if (index % 10 == 4) const InlineAd(),
           if (_section(match) != last)
             Padding(
               padding: const EdgeInsets.fromLTRB(0, 16, 0, 4),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/router/routes.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../teams/data/team_repository.dart';
@@ -211,8 +213,10 @@ class _StageList extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
-          for (final game in games)
-            GameCard(game: game, viewerTeamId: teamId, stage: stage),
+          ...withInlineAds([
+            for (final game in games)
+              GameCard(game: game, viewerTeamId: teamId, stage: stage),
+          ]),
         ],
       ),
     );

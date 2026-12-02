@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/router/routes.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../reports/domain/content_report.dart';
@@ -127,6 +129,7 @@ class AthleteProfilePage extends ConsumerWidget {
               );
             },
           ),
+          const InlineAd(padding: EdgeInsets.only(top: 16)),
         ],
       ),
     );

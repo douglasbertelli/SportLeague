@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/router/routes.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/utils/error_messages.dart';
@@ -291,6 +293,7 @@ class _FundraiserPageState extends ConsumerState<FundraiserPage> {
             ),
           ),
         ),
+        const InlineAd(),
         // A minha parte pelo Pix (com a chave do time, da mensalidade).
         if (myKey != null &&
             pixKey != null &&

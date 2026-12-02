@@ -92,5 +92,18 @@
 			</array>
 		</dict>
 	</array>
+	<!-- AdMob (anúncios do plano Gratuito). Este é o ID de TESTE do Google:
+	     troque pelo ID do app iOS no AdMob antes de publicar. -->
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Usamos esse identificador para mostrar anúncios mais relevantes no plano Gratuito.</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+	</array>
 </dict>
 </plist>

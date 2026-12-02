@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/router/routes.dart';
 
 import '../../../core/supabase/supabase_providers.dart';
@@ -321,6 +323,7 @@ class _TeamDuesState extends ConsumerState<_TeamDues> {
             ),
           ),
         ),
+        const InlineAd(),
         if (locked) ...[
           const SizedBox(height: 8),
           Card(

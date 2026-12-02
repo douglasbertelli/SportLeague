@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ads/presentation/ad_banner.dart';
+
 import '../../../core/widgets/empty_state.dart';
 import '../../teams/presentation/team_logo.dart';
 import '../../sports/domain/sport_rules.dart';
@@ -96,6 +98,7 @@ class _ChampionshipStatsTabState extends ConsumerState<ChampionshipStatsTab> {
               ),
             ),
             const SizedBox(height: 12),
+            const InlineAd(padding: EdgeInsets.only(bottom: 12)),
             ...switch ((_ranking, widget.rules.stat(_ranking ?? ''))) {
               (final key?, final stat?) => _players(
                 stats.ranking(key),
