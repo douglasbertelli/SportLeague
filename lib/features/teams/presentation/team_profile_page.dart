@@ -210,10 +210,11 @@ class _Profile extends StatelessWidget {
         if (foundedOn != null)
           ListTile(
             leading: const Icon(Icons.cake_outlined),
+            // "30 de novembro de 1998", com o rótulo embaixo.
             title: Text(
-              'Fundado em '
-              '${MaterialLocalizations.of(context).formatMediumDate(foundedOn)}',
+              DateFormat("d 'de' MMMM 'de' y", 'pt_BR').format(foundedOn),
             ),
+            subtitle: const Text('Fundado em'),
           ),
         if (team.description case final description?)
           Padding(
