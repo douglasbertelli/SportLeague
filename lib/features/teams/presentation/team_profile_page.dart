@@ -16,8 +16,6 @@ import '../../games/presentation/game_sheet_page.dart';
 import '../../invites/data/invite_repository.dart';
 import '../../invites/domain/team_invite.dart';
 import '../../profile/data/profile_repository.dart';
-import '../../reports/domain/content_report.dart';
-import '../../reports/presentation/report_sheet.dart';
 import '../data/team_repository.dart';
 import '../domain/team.dart';
 import '../domain/team_stats.dart';
@@ -25,6 +23,7 @@ import '../../games/data/player_stats_repository.dart';
 import '../../games/domain/player_stats.dart';
 import 'season_button.dart';
 import 'team_logo.dart';
+import 'team_ratings.dart';
 import 'team_stats_widgets.dart';
 import '../../../core/widgets/skeletons.dart';
 
@@ -59,9 +58,10 @@ class TeamProfilePage extends ConsumerWidget {
                 ref.invalidate(teamByIdProvider(teamId));
               },
             )
-          // Time de outra pessoa: dá para denunciar.
-          else if (loaded?.id case final id?)
-            ReportMenuButton(target: ReportTarget.team, targetId: id),
+          // Time de outra pessoa: opções num bottom sheet (o atleta do time
+          // avalia ou sai; todos podem denunciar).
+          else if (loaded?.id != null)
+            TeamMenuButton(team: loaded!),
         ],
       ),
       body: team.when(
@@ -281,6 +281,7 @@ class _Profile extends StatelessWidget {
               subtitle: Text(label),
             ),
         ],
+        TeamRatingsSection(team: team),
       ],
     );
 

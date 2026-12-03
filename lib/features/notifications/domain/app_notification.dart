@@ -57,6 +57,8 @@ class AppNotification {
   IconData get icon => switch (kind) {
     'invite' || 'invite_answer' => Icons.mail_outline,
     'request' || 'request_answer' => Icons.person_add_alt_1_outlined,
+    // Atleta saiu do time (para o dono e os técnicos).
+    'left' => Icons.person_remove_outlined,
     'game_invite' || 'game_accepted' => Icons.sports_soccer,
     'game_declined' || 'game_canceled' => Icons.event_busy,
     'game_rescheduled' => Icons.event_repeat,
