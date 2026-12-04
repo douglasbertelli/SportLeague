@@ -6,8 +6,13 @@ import '../domain/season.dart';
 
 /// Botão com a temporada das estatísticas ("Temporada 2026", "Outubro de
 /// 2026"); abre a escolha do ano e do mês. Vale para todas as telas.
+///
+/// Com [since] (quando o time foi criado no app), os anos começam nele, pois
+/// antes não há jogos; sem ele, são os últimos cinco anos.
 class SeasonButton extends ConsumerWidget {
-  const SeasonButton({super.key});
+  const SeasonButton({super.key, this.since});
+
+  final DateTime? since;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -16,14 +21,18 @@ class SeasonButton extends ConsumerWidget {
       avatar: const Icon(Icons.calendar_month_outlined, size: 18),
       label: Text(season.label),
       tooltip: 'Escolher a temporada',
-      onPressed: () =>
-          showAppSheet<void>(context, builder: (_) => const _SeasonSheet()),
+      onPressed: () => showAppSheet<void>(
+        context,
+        builder: (_) => _SeasonSheet(since: since),
+      ),
     );
   }
 }
 
 class _SeasonSheet extends ConsumerStatefulWidget {
-  const _SeasonSheet();
+  const _SeasonSheet({this.since});
+
+  final DateTime? since;
 
   @override
   ConsumerState<_SeasonSheet> createState() => _SeasonSheetState();
@@ -42,6 +51,15 @@ class _SeasonSheetState extends ConsumerState<_SeasonSheet> {
     final theme = Theme.of(context);
     final current = ref.watch(seasonProvider);
     final thisYear = DateTime.now().year;
+    final firstYear = switch (widget.since?.year) {
+      final created? => created < thisYear ? created : thisYear,
+      null => thisYear - 4,
+    };
+    // A temporada escolhida (em outro time, por exemplo) sempre aparece.
+    final years = {
+      for (var year = thisYear; year >= firstYear; year--) year,
+      _year,
+    }.toList()..sort((a, b) => b.compareTo(a));
 
     return AppSheet(
       title: 'Temporada',
@@ -57,7 +75,7 @@ class _SeasonSheetState extends ConsumerState<_SeasonSheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (var year = thisYear; year > thisYear - 5; year--)
+              for (final year in years)
                 ChoiceChip(
                   label: Text('$year'),
                   selected: year == _year,

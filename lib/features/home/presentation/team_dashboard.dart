@@ -114,7 +114,10 @@ class TeamDashboard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (player) ...[
-          const _DashboardTitle('Meus números', trailing: SeasonButton()),
+          _DashboardTitle(
+            'Meus números',
+            trailing: SeasonButton(since: team.createdAt),
+          ),
           _MyTeamNumbers(teamId: team.id!),
           const SizedBox(height: 16),
         ],
@@ -180,7 +183,10 @@ class TeamDashboard extends ConsumerWidget {
         // A temporada vale para as estatísticas e para os atletas.
         if (!player) ...[
           const SizedBox(height: 16),
-          const _DashboardTitle('Estatísticas', trailing: SeasonButton()),
+          _DashboardTitle(
+            'Estatísticas',
+            trailing: SeasonButton(since: team.createdAt),
+          ),
           const SizedBox(height: 8),
           if (stats == null)
             const SkeletonZone(child: SkeletonBlock(height: 160))

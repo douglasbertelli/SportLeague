@@ -3079,6 +3079,38 @@ void main() {
       expect(find.text('Outubro de $thisYear'), findsOneWidget);
       expect(teams.statsSeasons.last, Season(thisYear, 10));
     });
+
+    testWidgets('os anos começam no da criação do time no app', (tester) async {
+      final thisYear = DateTime.now().year;
+      final founded = Team(
+        id: teamA.id,
+        ownerId: teamA.ownerId,
+        name: teamA.name,
+        modalities: teamA.modalities,
+        createdAt: DateTime(thisYear - 1, 3),
+      );
+      final teams = FakeTeamRepository([founded]);
+      teams.statsByTeam['team-a'] = const TeamStats();
+      final container = await _container(teams: teams);
+      await _pumpTab(
+        tester,
+        container,
+        SingleChildScrollView(
+          child: TeamDashboard(now: DateTime(2026, 10, 22, 12)),
+        ),
+      );
+
+      await tester.ensureVisible(find.text('Temporada $thisYear'));
+      await tester.tap(find.text('Temporada $thisYear'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(ChoiceChip, '$thisYear'), findsOneWidget);
+      expect(
+        find.widgetWithText(ChoiceChip, '${thisYear - 1}'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(ChoiceChip, '${thisYear - 2}'), findsNothing);
+    });
   });
 
   group('súmula', () {
