@@ -55,6 +55,9 @@ class _TeamFormPageState extends ConsumerState<TeamFormPage>
   late final _tabs = TabController(length: _Step.values.length, vsync: this);
 
   late final _nameController = TextEditingController(text: widget.team?.name);
+  late final _neighborhoodController = TextEditingController(
+    text: widget.team?.neighborhood,
+  );
   late final _cityController = TextEditingController(text: widget.team?.city);
   late final _stateController = TextEditingController(text: widget.team?.state);
   late final _descriptionController = TextEditingController(
@@ -122,6 +125,7 @@ class _TeamFormPageState extends ConsumerState<TeamFormPage>
   void dispose() {
     for (final controller in [
       _nameController,
+      _neighborhoodController,
       _cityController,
       _stateController,
       _descriptionController,
@@ -254,6 +258,7 @@ class _TeamFormPageState extends ConsumerState<TeamFormPage>
       maxAge: int.tryParse(_maxAgeController.text),
       foundedOn: _foundedOn,
       logoUrl: _currentLogoUrl,
+      neighborhood: _neighborhoodController.text,
       city: _cityController.text,
       state: _stateController.text,
       description: _descriptionController.text,
@@ -742,6 +747,19 @@ class _TeamFormPageState extends ConsumerState<TeamFormPage>
             ),
           ),
         ],
+      ),
+      const SizedBox(height: 16),
+      // Opcional: os adversários filtram por bairro na escolha do amistoso.
+      TextFormField(
+        controller: _neighborhoodController,
+        decoration: const InputDecoration(
+          labelText: 'Bairro (opcional)',
+          helperText: 'Ajuda times perto de você a encontrar o seu',
+          counterText: '',
+        ),
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.next,
+        maxLength: 80,
       ),
       const SizedBox(height: 16),
       TextFormField(

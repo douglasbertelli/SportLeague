@@ -302,6 +302,7 @@ void main() {
         'founded_on': null,
         'logo_url': null,
         'description': null,
+        'neighborhood': null,
         'city': null,
         'state': 'SP',
         'plays_as': 'both',
@@ -1767,6 +1768,8 @@ void main() {
       ownerId: 'u2',
       name: 'Real Bairro',
       modalities: {Modality.society},
+      // Na cidade do teamB: a escolha começa filtrada pela cidade do time.
+      city: 'Campinas',
     );
     const guest = GuestTeam(
       id: 'guest-1',
@@ -1808,6 +1811,73 @@ void main() {
         expect(games.created, isEmpty);
       },
     );
+
+    testWidgets('filtra os adversários pela cidade e pelo bairro do time', (
+      tester,
+    ) async {
+      _usePhoneScreen(tester);
+      const home = Team(
+        id: 'team-home',
+        ownerId: 'u1',
+        name: 'Unidos FC',
+        modalities: {Modality.society},
+        neighborhood: 'Centro',
+        city: 'Diadema',
+        state: 'SP',
+      );
+      const near = Team(
+        id: 'team-near',
+        ownerId: 'u2',
+        name: 'Vizinhos FC',
+        modalities: {Modality.society},
+        neighborhood: 'Centro',
+        city: 'Diadema',
+        state: 'SP',
+      );
+      const far = Team(
+        id: 'team-far',
+        ownerId: 'u3',
+        name: 'Longe FC',
+        modalities: {Modality.society},
+        neighborhood: 'Eldorado',
+        city: 'Diadema',
+        state: 'SP',
+      );
+      final opponents = FakeOpponentRepository(registered: [near, far]);
+      final container = await _container(
+        teams: FakeTeamRepository([home]),
+        opponents: opponents,
+      );
+      await _pumpPage(
+        tester,
+        container,
+        const OpponentPickerPage(
+          teamId: 'team-home',
+          modalities: {Modality.society},
+        ),
+      );
+
+      // Começa com a cidade e o bairro do time que marca.
+      expect(opponents.searches.last.city, 'Diadema');
+      expect(opponents.searches.last.neighborhood, 'Centro');
+      expect(find.text('Vizinhos FC'), findsOneWidget);
+      expect(find.text('Longe FC'), findsNothing);
+      // O bairro aparece no endereço do card.
+      expect(find.textContaining('Centro, Diadema/SP'), findsOneWidget);
+
+      // Sem o bairro, a cidade toda.
+      await tester.tap(find.byTooltip('Limpar bairro'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(opponents.searches.last.neighborhood, '');
+      expect(find.text('Longe FC'), findsOneWidget);
+
+      await tester.enterText(find.widgetWithText(TextField, 'Bairro'), 'eldo');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text('Longe FC'), findsOneWidget);
+      expect(find.text('Vizinhos FC'), findsNothing);
+    });
 
     testWidgets('pesquisa só a modalidade escolhida e salva o adversário', (
       tester,
@@ -1851,7 +1921,10 @@ void main() {
       expect(opponents.searches.last.modality, Modality.society);
       expect(opponents.searches.last.teamId, 'team-a');
 
-      await tester.enterText(find.byType(TextField), 'real');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Pesquisar time pelo nome'),
+        'real',
+      );
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       expect(opponents.searches.last.query, 'real');
@@ -4194,6 +4267,7 @@ void main() {
         ownerId: 'u2',
         name: 'Real Bairro',
         modalities: {Modality.society},
+        city: 'Campinas',
       );
       final container = await _container(
         teams: FakeTeamRepository([teamB]),

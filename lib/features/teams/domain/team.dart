@@ -148,6 +148,7 @@ class Team {
     this.foundedOn,
     this.logoUrl,
     this.description,
+    this.neighborhood,
     this.city,
     this.state,
     this.playsAs = PlaysAs.both,
@@ -188,6 +189,7 @@ class Team {
     },
     logoUrl: map['logo_url'] as String?,
     description: map['description'] as String?,
+    neighborhood: map['neighborhood'] as String?,
     city: map['city'] as String?,
     state: map['state'] as String?,
     playsAs: PlaysAs.fromName(map['plays_as'] as String? ?? 'both'),
@@ -230,6 +232,9 @@ class Team {
   final DateTime? foundedOn;
   final String? logoUrl;
   final String? description;
+
+  /// Bairro (opcional): filtro na escolha do adversário.
+  final String? neighborhood;
   final String? city;
   final String? state;
   final PlaysAs playsAs;
@@ -268,12 +273,19 @@ class Team {
       youtube != null ||
       website != null;
 
-  /// "Cidade/UF", só a cidade ou nulo.
-  String? get location => switch ((city, state)) {
-    (final city?, final state?) => '$city/$state',
-    (final city?, null) => city,
-    _ => null,
-  };
+  /// "Bairro, Cidade/UF", sem o que faltar, ou nulo.
+  String? get location {
+    final place = switch ((city, state)) {
+      (final city?, final state?) => '$city/$state',
+      (final city?, null) => city,
+      _ => null,
+    };
+    return switch ((neighborhood, place)) {
+      (final neighborhood?, final place?) => '$neighborhood, $place',
+      (null, final place?) => place,
+      _ => null,
+    };
+  }
 
   /// "Futebol · Society · Masculino · Base 13-15", para listas. O esporte vem
   /// primeiro para distinguir os times de cada esporte.
@@ -311,6 +323,7 @@ class Team {
     foundedOn: foundedOn,
     logoUrl: clearLogo ? null : logoUrl ?? this.logoUrl,
     description: description,
+    neighborhood: neighborhood,
     city: city,
     state: state,
     playsAs: playsAs,
@@ -346,6 +359,7 @@ class Team {
     },
     'logo_url': logoUrl,
     'description': _blankToNull(description),
+    'neighborhood': _blankToNull(neighborhood),
     'city': _blankToNull(city),
     'state': _blankToNull(state)?.toUpperCase(),
     'plays_as': playsAs.name,
