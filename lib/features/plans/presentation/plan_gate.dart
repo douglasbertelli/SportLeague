@@ -83,9 +83,9 @@ Future<void> startPremiumTrial(
     builder: (sheetContext) => AppSheet(
       title: 'Testar o Premium por $days dias?',
       message:
-          'Tudo do Premium fica liberado por $days dias, sem cobrança. No '
-          'fim, sua conta volta sozinha para o plano Gratuito e nada é '
-          'apagado. O teste só pode ser usado uma vez.',
+          'Tudo do Premium fica liberado por $days dias, sem cobrança e sem '
+          'anúncios. No fim, sua conta volta sozinha para o plano Gratuito '
+          'e nada é apagado. O teste só pode ser usado uma vez.',
       actions: [
         FilledButton(
           onPressed: () => Navigator.of(sheetContext).pop(true),

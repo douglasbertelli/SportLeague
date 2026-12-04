@@ -255,7 +255,9 @@ class _PlanCard extends ConsumerWidget {
                 ),
             // Anúncios só existem no app das lojas, e só no Gratuito.
             if (isStoreApp && plan != SubscriptionPlan.free)
-              const _AdFreeLine(),
+              const _AdFreeLine()
+            else if (isStoreApp)
+              const _AdsNoteLine(),
             if (premium && status?.paidPlan == SubscriptionPlan.premium)
               _ManageSubscription(source: status?.billingSource)
             else if (premium && status?.paidPlan != SubscriptionPlan.elite) ...[
@@ -374,6 +376,41 @@ class _AdFreeLine extends StatelessWidget {
                 Text('Sem anúncios', style: theme.textTheme.bodyLarge),
                 Text(
                   'Use o app sem nenhum anúncio',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Com anúncios", no Gratuito: um aviso (ícone de informação, sem o ✓ das
+/// vantagens), para quem compara os planos saber o que o Premium tira.
+class _AdsNoteLine extends StatelessWidget {
+  const _AdsNoteLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, size: 20, color: scheme.onSurfaceVariant),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Com anúncios', style: theme.textTheme.bodyLarge),
+                Text(
+                  'O app mostra anúncios neste plano',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
