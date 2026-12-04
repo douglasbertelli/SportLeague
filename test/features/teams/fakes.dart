@@ -299,7 +299,16 @@ class FakeOpponentRepository implements OpponentRepository {
   final List<Team> registered;
   final List<GuestTeam> guests;
   final searches =
-      <({String teamId, String ownerId, Modality modality, String query})>[];
+      <
+        ({
+          String teamId,
+          String ownerId,
+          Modality modality,
+          String query,
+          String city,
+          String neighborhood,
+        })
+      >[];
   final createdGuests = <GuestTeam>[];
   final renamedGuests = <String, String>{};
 
@@ -324,21 +333,29 @@ class FakeOpponentRepository implements OpponentRepository {
     required String ownerId,
     required Modality modality,
     required String query,
+    String city = '',
+    String neighborhood = '',
   }) async {
     searches.add((
       teamId: teamId,
       ownerId: ownerId,
       modality: modality,
       query: query,
+      city: city,
+      neighborhood: neighborhood,
     ));
-    bool matches(String name) =>
-        name.toLowerCase().contains(query.trim().toLowerCase());
+    bool contains(String? value, String text) =>
+        (value ?? '').toLowerCase().contains(text.trim().toLowerCase());
+    bool matches(String name) => contains(name, query);
     return (
       registered: [
         for (final team in registered)
           if (team.id != teamId &&
               team.modalities.contains(modality) &&
-              matches(team.name))
+              matches(team.name) &&
+              (city.trim().isEmpty || contains(team.city, city)) &&
+              (neighborhood.trim().isEmpty ||
+                  contains(team.neighborhood, neighborhood)))
             team,
       ],
       guests: [

@@ -8,6 +8,7 @@ import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../teams/data/team_repository.dart';
 import '../../teams/domain/team.dart';
 import '../../teams/presentation/team_logo.dart';
 import '../data/opponent_repository.dart';
@@ -56,20 +57,41 @@ class OpponentPickerPage extends ConsumerStatefulWidget {
 
 class _OpponentPickerPageState extends ConsumerState<OpponentPickerPage> {
   final _searchController = TextEditingController();
+
+  /// Filtros de endereço: começam com a cidade e o bairro do time que marca
+  /// (dá para trocar ou limpar).
+  final _cityController = TextEditingController();
+  final _neighborhoodController = TextEditingController();
   late Modality _modality =
       widget.modality != null && widget.modalities.contains(widget.modality)
       ? widget.modality!
       : widget.modalities.first;
   Timer? _debounce;
   late Future<({List<Team> registered, List<GuestTeam> guests})> _results =
-      _search('');
+      _start();
   bool _creating = false;
 
   @override
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
+    _cityController.dispose();
+    _neighborhoodController.dispose();
     super.dispose();
+  }
+
+  /// Preenche os filtros com o endereço do time e faz a primeira pesquisa.
+  Future<({List<Team> registered, List<GuestTeam> guests})> _start() async {
+    try {
+      final team = await ref.read(teamByIdProvider(widget.teamId).future);
+      if (mounted && team != null) {
+        _cityController.text = team.city ?? '';
+        _neighborhoodController.text = team.neighborhood ?? '';
+      }
+    } catch (_) {
+      // Sem o time, pesquisa sem os filtros.
+    }
+    return _search('');
   }
 
   Future<({List<Team> registered, List<GuestTeam> guests})> _search(
@@ -81,6 +103,8 @@ class _OpponentPickerPageState extends ConsumerState<OpponentPickerPage> {
         ownerId: ref.read(currentUserIdProvider)!,
         modality: _modality,
         query: query,
+        city: _cityController.text,
+        neighborhood: _neighborhoodController.text,
       );
 
   void _onQueryChanged(String query) {
@@ -197,6 +221,28 @@ class _OpponentPickerPageState extends ConsumerState<OpponentPickerPage> {
                 ),
                 const SizedBox(height: 12),
               ],
+              Row(
+                children: [
+                  Expanded(
+                    child: _FilterField(
+                      controller: _cityController,
+                      label: 'Cidade',
+                      icon: Icons.location_city_outlined,
+                      onChanged: () => _onQueryChanged(_searchController.text),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _FilterField(
+                      controller: _neighborhoodController,
+                      label: 'Bairro',
+                      icon: Icons.place_outlined,
+                      onChanged: () => _onQueryChanged(_searchController.text),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
               Text(
                 'Só aparecem times que jogam ${_modality.label}.',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -285,6 +331,47 @@ class _OpponentPickerPageState extends ConsumerState<OpponentPickerPage> {
       ),
     );
   }
+}
+
+/// Filtro de endereço (cidade ou bairro), com o X para limpar.
+class _FilterField extends StatelessWidget {
+  const _FilterField({
+    required this.controller,
+    required this.label,
+    required this.icon,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final IconData icon;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: controller,
+    builder: (context, value, _) => TextField(
+      controller: controller,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon),
+        isDense: true,
+        suffixIcon: value.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Limpar ${label.toLowerCase()}',
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  controller.clear();
+                  onChanged();
+                },
+              ),
+      ),
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.search,
+      onChanged: (_) => onChanged(),
+    ),
+  );
 }
 
 class _SectionTitle extends StatelessWidget {

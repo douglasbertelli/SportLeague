@@ -17,24 +17,31 @@ class OpponentRepository {
 
   /// Adversários possíveis para um amistoso de [teamId] na [modality]: times
   /// da plataforma (menos o próprio time) e os times fictícios do
-  /// administrador, filtrados pelo nome.
+  /// administrador, filtrados pelo nome. Com [city] ou [neighborhood], os
+  /// times da plataforma também por eles (os fictícios não têm endereço).
   Future<({List<Team> registered, List<GuestTeam> guests})> search({
     required String teamId,
     required String ownerId,
     required Modality modality,
     required String query,
+    String city = '',
+    String neighborhood = '',
   }) async {
-    final pattern = '%${_escapeLike(query.trim())}%';
+    String like(String text) => '%${_escapeLike(text.trim())}%';
+    final pattern = like(query);
+    var teams = _client
+        .from('teams')
+        .select(teamColumns)
+        .contains('modalities', [modality.key])
+        .neq('id', teamId)
+        .ilike('name', pattern)
+        .isFilter('inactive_at', null);
+    if (city.trim().isNotEmpty) teams = teams.ilike('city', like(city));
+    if (neighborhood.trim().isNotEmpty) {
+      teams = teams.ilike('neighborhood', like(neighborhood));
+    }
     final results = await Future.wait([
-      _client
-          .from('teams')
-          .select(teamColumns)
-          .contains('modalities', [modality.key])
-          .neq('id', teamId)
-          .ilike('name', pattern)
-          .isFilter('inactive_at', null)
-          .order('name')
-          .limit(_limit),
+      teams.order('name').limit(_limit),
       _client
           .from('guest_teams')
           .select()
