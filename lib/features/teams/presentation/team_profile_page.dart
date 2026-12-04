@@ -533,7 +533,10 @@ class _StatsSection extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Temporada: vale para as estatísticas e a artilharia.
-                const _SectionTitle('Estatísticas', trailing: SeasonButton()),
+                _SectionTitle(
+                  'Estatísticas',
+                  trailing: SeasonButton(since: team.createdAt),
+                ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: StatsGrid(stats: stats, rules: team.rules),

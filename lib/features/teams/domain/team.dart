@@ -161,6 +161,7 @@ class Team {
     this.kitUrls = const [],
     this.homeVenue,
     this.inactiveAt,
+    this.createdAt,
   });
 
   factory Team.fromMap(Map<String, dynamic> map) => Team(
@@ -205,6 +206,10 @@ class Team {
       _ => null,
     },
     inactiveAt: switch (map['inactive_at']) {
+      final String at => DateTime.parse(at).toLocal(),
+      _ => null,
+    },
+    createdAt: switch (map['created_at']) {
       final String at => DateTime.parse(at).toLocal(),
       _ => null,
     },
@@ -264,6 +269,10 @@ class Team {
   final DateTime? inactiveAt;
 
   bool get isActive => inactiveAt == null;
+
+  /// Quando o time foi criado no app (nulo antes de salvar). Os anos da
+  /// temporada começam nele.
+  final DateTime? createdAt;
 
   /// Se tem algum contato para mostrar.
   bool get hasContacts =>
@@ -336,6 +345,7 @@ class Team {
     kitUrls: kitUrls ?? this.kitUrls,
     homeVenue: clearHomeVenue ? null : homeVenue ?? this.homeVenue,
     inactiveAt: inactiveAt,
+    createdAt: createdAt,
   );
 
   Map<String, dynamic> toMap() => {
