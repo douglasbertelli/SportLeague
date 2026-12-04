@@ -335,7 +335,11 @@ class _ActionTile extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon),
         title: Text(title),
+        // Subtexto menor que o título, para o atalho ficar mais leve.
         subtitle: subtitle == null ? null : Text(subtitle),
+        subtitleTextStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         trailing: onTap == null ? null : const Icon(Icons.chevron_right),
         enabled: onTap != null,
         onTap: onTap,
