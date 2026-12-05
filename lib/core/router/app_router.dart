@@ -39,6 +39,7 @@ import '../../features/invites/presentation/team_invites_page.dart';
 import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/plans/presentation/billing_visibility.dart';
 import '../../features/plans/presentation/finance_page.dart';
+import '../../features/release_notes/presentation/release_notes_page.dart';
 import '../../features/plans/presentation/plans_page.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/domain/profile.dart';
@@ -240,6 +241,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'notifications',
             builder: (_, _) => const NotificationsPage(),
+          ),
+          GoRoute(
+            path: 'release-notes',
+            builder: (_, _) => const ReleaseNotesPage(),
           ),
           GoRoute(
             path: 'athlete-data',
