@@ -1,6 +1,6 @@
 # Termos de Uso do SportLeague
 
-**Última atualização:** 3 de dezembro de 2026
+**Última atualização:** 5 de dezembro de 2026
 
 Estes Termos de Uso ("Termos") regulam o uso do aplicativo **SportLeague** ("SportLeague", "aplicativo", "nós"), oferecido por **Douglas Bertelli de Oliveira**, com endereço em **Rua Professor Cardoso de Mello Neto, 1127 — São Paulo/SP**.
 
@@ -55,7 +55,7 @@ Quem cria e administra um time é responsável por:
 
 ## 4. Planos e assinatura
 
-4.1. O SportLeague oferece o plano **Gratuito** e o plano **Premium**. O que cada plano inclui e os valores ficam na tela **Planos**, dentro do aplicativo, e podem ser atualizados com aviso prévio. No plano Gratuito, o aplicativo exibe anúncios; os planos pagos não exibem anúncios.
+4.1. O SportLeague oferece o plano **Gratuito** e o plano **Premium**. O que cada plano inclui e os valores ficam na tela **Planos**, dentro do aplicativo, e podem ser atualizados com aviso prévio. No plano Gratuito, o aplicativo e o site exibem anúncios; os planos pagos não exibem anúncios.
 
 4.2. **Teste grátis:** o administrador pode usar o Premium gratuitamente por **15 dias**, uma única vez por conta. Ao fim do teste, a conta volta automaticamente ao plano Gratuito, sem cobrança e sem perda de dados.
 
