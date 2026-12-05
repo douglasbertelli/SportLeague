@@ -184,13 +184,15 @@ class _AthleteFormPageState extends ConsumerState<AthleteFormPage> {
       context,
       title: 'Excluir atleta de vez?',
       // Apagar o atleta apaga junto (no banco) a súmula, as escalações, as
-      // presenças e os pagamentos dele: deixar claro e sugerir inativar.
+      // presenças, os pagamentos e os comprovantes dele: deixar claro e
+      // sugerir inativar. O placar dos jogos fica no jogo e não muda.
       message:
           '${athlete.displayName} e todo o histórico dele no time serão '
           'apagados: números da súmula (gols, assistências, cartões, '
-          'craque), escalações, presenças e pagamentos de mensalidade e '
-          'vaquinha. Não dá para desfazer.\n\nSe ele só saiu do time, '
-          'cancele e use Inativar: o histórico fica.',
+          'craque), escalações, presenças, pagamentos de mensalidade e '
+          'vaquinha e comprovantes enviados. O placar dos jogos não muda. '
+          'Não dá para desfazer.\n\nSe ele só saiu do time, cancele e use '
+          'Inativar: o histórico fica.',
     );
     if (!confirmed) return;
     await _run(
