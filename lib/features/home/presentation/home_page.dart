@@ -5,6 +5,7 @@ import '../../../core/security/biometric_tile.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/theme_mode_button.dart';
 import '../../profile/data/profile_repository.dart';
+import '../../release_notes/presentation/release_notes_sheet.dart';
 import 'admin_home_page.dart';
 import 'player_home_page.dart';
 import '../../../core/widgets/skeletons.dart';
@@ -25,11 +26,14 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     final profile = ref.watch(currentProfileProvider);
     if (profile.value case final loaded?) {
-      // Logo depois de entrar, uma vez: oferece a biometria.
+      // Logo depois de entrar, uma vez: oferece a biometria e, depois dela,
+      // mostra as novidades que a pessoa ainda não viu.
       if (!_offered) {
         _offered = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) offerBiometrics(context, ref);
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!context.mounted) return;
+          await offerBiometrics(context, ref);
+          if (context.mounted) await offerReleaseNotes(context, ref);
         });
       }
       return loaded.hasTeamHome

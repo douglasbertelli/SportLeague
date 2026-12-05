@@ -37,6 +37,9 @@ abstract final class Routes {
 
   /// Central de notificações (sino do topo).
   static const notifications = '/home/notifications';
+
+  /// Novidades do SportLeague (menu lateral e aviso ao abrir).
+  static const releaseNotes = '/home/release-notes';
   static const teams = '/home/teams';
   static const newTeam = '/home/teams/new';
 

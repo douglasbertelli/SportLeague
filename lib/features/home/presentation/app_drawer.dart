@@ -141,6 +141,14 @@ class AppDrawer extends StatelessWidget {
                   },
                 ),
         ),
+        const Divider(indent: 28, endIndent: 28),
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 28),
+          leading: const Icon(Icons.auto_awesome_outlined),
+          title: const Text('Novidades'),
+          subtitle: const Text('O que mudou no SportLeague'),
+          onTap: () => _open(context, Routes.releaseNotes),
+        ),
       ],
     );
   }
