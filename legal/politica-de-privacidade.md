@@ -1,6 +1,6 @@
 # Política de Privacidade do SportLeague
 
-**Última atualização:** 3 de dezembro de 2026
+**Última atualização:** 5 de dezembro de 2026
 
 Esta Política de Privacidade explica como o aplicativo **SportLeague** ("SportLeague", "aplicativo", "nós") coleta, usa, compartilha e protege os dados pessoais de quem o utiliza ("você", "usuário"). Ela segue a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, "LGPD").
 
@@ -48,7 +48,7 @@ O encarregado é o canal de comunicação entre você, o SportLeague e a Autorid
 - **Denúncias:** quando você denuncia um time, um local ou um atleta, guardamos quem denunciou, o motivo, os detalhes escritos e uma cópia do conteúdo denunciado, para analisar o caso. Quem criou o conteúdo não fica sabendo quem denunciou.
 - **Plano e assinatura:** plano contratado (Gratuito ou Premium), período de teste, por onde a assinatura foi feita (loja do aplicativo ou site), situação, data de vencimento e histórico de pagamentos da assinatura.
 - **Dados técnicos:** um identificador do seu aparelho fornecido pelo Firebase, usado apenas para enviar notificações push; tipo de sistema (Android ou iOS); e registros técnicos necessários para segurança e funcionamento do serviço.
-- **Anúncios (plano Gratuito):** no aplicativo, quem está no plano Gratuito vê anúncios exibidos pelo **Google AdMob**. Para exibir, limitar e medir esses anúncios, o AdMob coleta dados do aparelho, como o identificador de publicidade (o ID de publicidade do Android ou, no iPhone, o IDFA, só se você permitir o rastreamento), o endereço IP e a localização aproximada deduzida dele, o modelo do aparelho e as interações com os anúncios. Os planos pagos não exibem anúncios.
+- **Anúncios (plano Gratuito):** quem está no plano Gratuito vê anúncios do Google: no aplicativo, pelo **Google AdMob**; no site (app.sportleague.com.br), pelo **Google AdSense**. Para exibir, limitar e medir esses anúncios, o Google coleta dados do aparelho e do navegador, como o identificador de publicidade (o ID de publicidade do Android ou, no iPhone, o IDFA, só se você permitir o rastreamento), cookies de publicidade no navegador, o endereço IP e a localização aproximada deduzida dele, o modelo do aparelho e as interações com os anúncios. Os planos pagos não exibem anúncios.
 
 ### 2.3. Dados de login social
 
@@ -59,6 +59,10 @@ Se você entrar com **Google** ou **Apple**, recebemos desses serviços o seu no
 - **Biometria:** a entrada com digital ou reconhecimento facial é feita inteiramente pelo seu aparelho. Nós **não** recebemos nem armazenamos dados biométricos.
 - **Localização em tempo real:** o aplicativo não rastreia sua localização. Os botões para abrir um local no Google Maps ou no Waze apenas enviam o endereço do local para esses aplicativos.
 - **Dados de cartão e de pagamento:** na assinatura pelo aplicativo, o pagamento é feito na conta da Google Play ou da App Store; na assinatura pelo site, os dados do cartão são digitados na página de pagamento do Asaas. Nos dois casos, o SportLeague **não** recebe nem armazena número de cartão ou outros dados de pagamento.
+
+### 2.5. Cookies no site
+
+O site (app.sportleague.com.br) usa cookies **essenciais** para manter você conectado à sua conta, sem os quais não é possível entrar. Para quem está no plano Gratuito, o **Google AdSense** também usa cookies para exibir, limitar e medir anúncios. Você pode apagar ou bloquear cookies nas configurações do navegador; bloquear os essenciais impede o login.
 
 ---
 
@@ -77,7 +81,7 @@ Se você entrar com **Google** ou **Apple**, recebemos desses serviços o seu no
 | Garantir a segurança, prevenir fraudes e abusos, e analisar denúncias de conteúdo | Legítimo interesse (inciso IX) |
 | Cumprir obrigações legais e atender autoridades | Cumprimento de obrigação legal (inciso II) e exercício regular de direitos (inciso VI) |
 
-**Não vendemos** dados pessoais. Os anúncios do plano Gratuito são do Google AdMob: os anúncios personalizados (com base nos seus interesses) dependem do seu consentimento, pedido pelo próprio aplicativo quando aplicável; sem ele, os anúncios não são personalizados. Seu nome, e-mail, telefone e os dados dos seus times **não** são compartilhados com anunciantes.
+**Não vendemos** dados pessoais. Os anúncios do plano Gratuito são do Google (AdMob no aplicativo e AdSense no site): os anúncios personalizados (com base nos seus interesses) dependem do seu consentimento, pedido pelo aplicativo ou pelo site quando aplicável; sem ele, os anúncios não são personalizados. Seu nome, e-mail, telefone e os dados dos seus times **não** são compartilhados com anunciantes.
 
 ---
 
@@ -100,6 +104,7 @@ Compartilhamos dados apenas com os serviços necessários para o aplicativo func
 | **Supabase** | Banco de dados, autenticação e armazenamento de imagens |
 | **Google Firebase (Firebase Cloud Messaging)** | Envio de notificações push |
 | **Google AdMob** | Exibição de anúncios no aplicativo para o plano Gratuito. Recebe dados do aparelho, como o identificador de publicidade e o endereço IP, e os trata conforme a [Política de Privacidade do Google](https://policies.google.com/privacy) |
+| **Google AdSense** | Exibição de anúncios no site (app.sportleague.com.br) para o plano Gratuito. Usa cookies e recebe dados do navegador, como o endereço IP, e os trata conforme a [Política de Privacidade do Google](https://policies.google.com/privacy) e [como o Google usa as informações de sites que usam seus serviços](https://policies.google.com/technologies/partner-sites) |
 | **Google** e **Apple** | Login social, quando você escolhe essa opção |
 | **ViaCEP** | Consulta do endereço a partir do CEP (apenas o CEP é enviado) |
 | **Google Maps** e **Waze** | Abertura do endereço do local de jogo, quando você toca no botão |
@@ -152,7 +157,7 @@ Conforme o art. 18 da LGPD, você pode, a qualquer momento:
 
 **Como exercer:**
 - **Excluir a conta:** diretamente no aplicativo, em Perfil > Excluir conta.
-- **Anúncios personalizados:** no Android, você pode excluir ou redefinir o ID de publicidade nas configurações do aparelho (Google > Anúncios ou Privacidade > Anúncios); no iPhone, em Ajustes > Privacidade e Segurança > Rastreamento. Assinar um plano pago remove os anúncios.
+- **Anúncios personalizados:** no Android, você pode excluir ou redefinir o ID de publicidade nas configurações do aparelho (Google > Anúncios ou Privacidade > Anúncios); no iPhone, em Ajustes > Privacidade e Segurança > Rastreamento. No site, pela [Minha Central de Anúncios do Google](https://myadcenter.google.com) ou bloqueando cookies de terceiros no navegador. Assinar um plano pago remove os anúncios.
 - **Demais pedidos:** pelo e-mail contato@sportleague.com.br. Responderemos em até 15 dias.
 
 Você também pode apresentar reclamação à **Autoridade Nacional de Proteção de Dados (ANPD)** pelo site [www.gov.br/anpd](https://www.gov.br/anpd).
