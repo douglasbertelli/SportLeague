@@ -13,7 +13,6 @@ import '../../games/domain/player_stats.dart';
 import '../../games/domain/game.dart';
 import '../../games/domain/game_event.dart';
 import '../../games/domain/match_clock.dart';
-import '../../games/presentation/contest_score.dart';
 import '../../games/presentation/game_card.dart';
 import '../../games/presentation/game_sheet_page.dart';
 import '../../games/presentation/lineup_page.dart';
@@ -81,18 +80,13 @@ class TeamDashboard extends ConsumerWidget {
     final now = this.now ?? DateTime.now();
     final games = ref.watch(teamGamesProvider(team.id!)).value ?? const [];
     final stats = ref.watch(teamStatsProvider(team.id!)).value;
-    // O card mostra o jogo em andamento ou o próximo marcado. O que acabou de
-    // terminar (Fim de jogo, para contestar ou corrigir o placar) só fica
-    // enquanto não houver outro jogo marcado.
-    final upcoming = [
+    // O card mostra o jogo em andamento ou o próximo marcado. Encerrado, o
+    // jogo sai do card na hora e vai para Realizados (onde se corrige ou
+    // contesta o placar).
+    final next = [
       for (final game in games)
         if (game.stageAt(now) == GameStage.scheduled) game,
     ]..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
-    final justFinished = [
-      for (final game in games)
-        if (game.isLiveAt(now) && game.isFinishedAt(now)) game,
-    ]..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
-    final next = upcoming.isNotEmpty ? upcoming : justFinished.reversed;
     final pending = [
       for (final game in games)
         if (game.status == GameStatus.pending) game,
@@ -692,15 +686,6 @@ class _LiveGameBody extends StatelessWidget {
                   viewerTeamId: team.id!,
                   clock: clock,
                 ),
-              // A contestação é em gols; no vôlei e no basquete, ainda não.
-              if (canManage &&
-                  !hasSets &&
-                  finished &&
-                  !game.isHostedBy(team.id!) &&
-                  game.hasScore) ...[
-                const SizedBox(height: 12),
-                _ContestButton(team: team, game: game),
-              ],
               const SizedBox(height: 8),
               _LiveActions(team: team, game: game),
             ],
@@ -1048,37 +1033,6 @@ class _DashboardTitle extends StatelessWidget {
           ?trailing,
         ],
       ),
-    );
-  }
-}
-
-/// No fim de jogo, o adversário contesta o placar direto do card; depois de
-/// enviar, fica o aviso de que espera a resposta.
-class _ContestButton extends ConsumerWidget {
-  const _ContestButton({required this.team, required this.game});
-
-  final Team team;
-  final Game game;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final sent = (ref.watch(teamDisputesProvider(team.id!)).value ?? const [])
-        .any((dispute) => dispute.gameId == game.id);
-    if (sent) {
-      return Center(
-        child: DisputeSentBadge(hostName: game.opponentNameFor(team.id!)),
-      );
-    }
-    return OutlinedButton.icon(
-      onPressed: () => contestScore(
-        context,
-        ref,
-        game: game,
-        viewerTeamId: team.id!,
-        myTeamName: team.name,
-      ),
-      icon: const Icon(Icons.report_outlined),
-      label: const Text('Contestar placar'),
     );
   }
 }

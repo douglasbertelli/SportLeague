@@ -27,10 +27,7 @@ class GamesTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final team = ref.watch(selectedTeamProvider);
     return switch (team) {
-      AsyncValue(value: final team?) => _GameList(
-        teamId: team.id!,
-        now: now ?? DateTime.now(),
-      ),
+      AsyncValue(value: final team?) => _GameList(teamId: team.id!, now: now),
       AsyncValue(hasValue: true) => const NoTeamPlaceholder(),
       AsyncValue(hasError: true) => Center(
         child: TextButton.icon(
@@ -45,14 +42,19 @@ class GamesTab extends ConsumerWidget {
 }
 
 class _GameList extends ConsumerWidget {
-  const _GameList({required this.teamId, required this.now});
+  const _GameList({required this.teamId, this.now});
 
   final String teamId;
-  final DateTime now;
+
+  /// Nos testes, uma hora fixa; no app, a hora de cada vez que a lista é
+  /// desenhada (a aba fica montada, e um jogo criado ou encerrado depois de
+  /// abri-la precisa cair na aba certa).
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final games = ref.watch(teamGamesProvider(teamId));
+    final now = this.now ?? DateTime.now();
 
     return Scaffold(
       // Só o dono marca amistosos (o técnico acompanha).

@@ -1417,9 +1417,7 @@ void main() {
       expect(goals('Amigos FC'), 1);
     });
 
-    testWidgets('jogo terminado sai do card quando há outro marcado', (
-      tester,
-    ) async {
+    testWidgets('jogo encerrado sai do card na hora', (tester) async {
       final finished = Game(
         id: 'g1',
         teamId: 'team-a',
@@ -1438,7 +1436,7 @@ void main() {
         scheduledAt: DateTime(2026, 11, 7, 15),
       );
       for (final (games, expected) in [
-        ([finished], 'REA'),
+        ([finished], 'Marcar amistoso'),
         ([finished, upcoming], 'x Vila Nova'),
       ]) {
         final teams = FakeTeamRepository([teamA]);
@@ -1455,10 +1453,8 @@ void main() {
           ),
         );
         expect(find.text(expected), findsOneWidget);
-        expect(
-          find.text(games.length == 1 ? 'Fim de jogo' : 'Próximo jogo'),
-          findsOneWidget,
-        );
+        expect(find.text('Fim de jogo'), findsNothing);
+        expect(find.text('REA'), findsNothing);
         await tester.pumpWidget(const SizedBox());
         await tester.pump();
       }
@@ -1475,10 +1471,7 @@ void main() {
         scheduledAt: DateTime(2026, 10, 31, 15),
         clock: MatchClock(phase: phase, periodMinutes: 25),
       );
-      for (final (phase, title) in [
-        (MatchPhase.interval, 'Intervalo'),
-        (MatchPhase.finished, 'Fim de jogo'),
-      ]) {
+      for (final (phase, title) in [(MatchPhase.interval, 'Intervalo')]) {
         final teams = FakeTeamRepository([teamA]);
         teams.statsByTeam['team-a'] = const TeamStats();
         final container = await _container(
@@ -3490,73 +3483,6 @@ void main() {
         lessThan(tester.getTopLeft(find.text('2 assist.')).dy),
       );
     });
-  });
-
-  testWidgets('no fim de jogo, o adversário contesta pelo card do Início', (
-    tester,
-  ) async {
-    const rivalTeam = Team(
-      id: 'team-rival',
-      ownerId: 'u1',
-      name: 'Real Bairro',
-      modalities: {Modality.society},
-    );
-    final finished = Game(
-      id: 'g1',
-      teamId: 'team-a',
-      hostTeamName: 'Amigos FC',
-      opponent: 'Real Bairro',
-      opponentTeamId: 'team-rival',
-      modality: Modality.society,
-      scheduledAt: DateTime(2026, 10, 31, 15),
-      teamScore: 0,
-      opponentScore: 2,
-      clock: const MatchClock(phase: MatchPhase.finished, periodMinutes: 25),
-    );
-    final teams = FakeTeamRepository([teamA, rivalTeam]);
-    teams.statsByTeam['team-rival'] = const TeamStats();
-    teams.statsByTeam['team-a'] = const TeamStats();
-    final disputes = FakeDisputeRepository(hostByGame: {'g1': 'team-a'});
-    final container = await _container(
-      teams: teams,
-      games: FakeGameRepository({
-        'team-a': [finished],
-      }),
-      disputes: disputes,
-      saved: {'selected_team_id': 'team-rival'},
-    );
-    Future<void> pump() => _pumpTab(
-      tester,
-      container,
-      SingleChildScrollView(
-        child: TeamDashboard(now: DateTime(2026, 10, 31, 16, 30)),
-      ),
-    );
-
-    await pump();
-    expect(find.text('Fim de jogo'), findsOneWidget);
-    await tester.ensureVisible(find.text('Contestar placar'));
-    await tester.tap(find.text('Contestar placar'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Motivo'),
-      'Faltou um gol nosso',
-    );
-    await tester.tap(find.text('Enviar contestação'));
-    await tester.pumpAndSettle();
-    expect(disputes.disputes.single.teamId, 'team-rival');
-    expect(
-      find.text('Contestação enviada · aguardando Amigos FC'),
-      findsOneWidget,
-    );
-    expect(find.text('Contestar placar'), findsNothing);
-
-    // Quem marcou não tem o botão (ele responde à contestação).
-    container.read(selectedTeamIdProvider.notifier).select('team-a');
-    await tester.pumpAndSettle();
-    expect(find.text('Fim de jogo'), findsOneWidget);
-    expect(find.text('Contestar placar'), findsNothing);
-    expect(find.text('1 placar contestado'), findsOneWidget);
   });
 
   testWidgets('aviso do Início abre Jogos na aba dele', (tester) async {
