@@ -130,6 +130,10 @@ class _MatchClockPanelState extends ConsumerState<MatchClockPanel> {
           break;
       }
       ref.invalidate(teamGamesProvider(widget.viewerTeamId));
+      // No fim, o jogo (inclusive o 0 × 0) entra nos números do time.
+      if (action == ClockAction.finish) {
+        ref.invalidate(teamStatsProvider(widget.viewerTeamId));
+      }
     } catch (error) {
       if (mounted) showErrorSnackBar(context, friendlyErrorMessage(error));
     } finally {
