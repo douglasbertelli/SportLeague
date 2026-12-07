@@ -105,6 +105,12 @@ class NotificationsPage extends ConsumerWidget {
         Routes.teamInvites,
         needsAction: true,
       ),
+      'rating' when notification.teamId != null => NotificationAction.page(
+        'Ver reputação',
+        Icons.star_outline,
+        Routes.teamProfile,
+        extra: notification.teamId,
+      ),
       'game_invite' => const NotificationAction.games(
         'Responder amistoso',
         Icons.sports_soccer,
