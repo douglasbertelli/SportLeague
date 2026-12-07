@@ -1417,6 +1417,34 @@ void main() {
       expect(goals('Amigos FC'), 1);
     });
 
+    testWidgets('últimos jogos: o resultado mais recente primeiro', (
+      tester,
+    ) async {
+      ProfileGame played(int day, int mine, int theirs) => ProfileGame(
+        scheduledAt: DateTime(2026, 10, day, 15),
+        opponent: 'Rival $day',
+        isHome: true,
+        goalsFor: mine,
+        goalsAgainst: theirs,
+      );
+      final teams = FakeTeamRepository([teamA]);
+      // O banco manda do mais recente para o mais antigo.
+      teams.statsByTeam['team-a'] = TeamStats(
+        recent: [played(30, 2, 1), played(20, 1, 1), played(10, 0, 3)],
+      );
+      final container = await _container(teams: teams);
+      await _pumpTab(
+        tester,
+        container,
+        SingleChildScrollView(
+          child: TeamDashboard(now: DateTime(2026, 10, 31, 16)),
+        ),
+      );
+
+      final badges = tester.widgetList<OutcomeBadge>(find.byType(OutcomeBadge));
+      expect([for (final badge in badges) badge.game.outcome], ['V', 'E', 'D']);
+    });
+
     testWidgets('jogo encerrado sai do card na hora', (tester) async {
       final finished = Game(
         id: 'g1',

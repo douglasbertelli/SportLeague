@@ -204,10 +204,9 @@ class TeamDashboard extends ConsumerWidget {
                         child: Wrap(
                           spacing: 6,
                           runSpacing: 6,
-                          // Do mais antigo para o mais recente, como uma linha
-                          // do tempo.
+                          // O resultado mais recente primeiro.
                           children: [
-                            for (final game in stats.recent.reversed)
+                            for (final game in stats.recent)
                               Tooltip(
                                 message:
                                     '${game.opponent} · '
