@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Entrar com biometria (digital ou rosto). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Salvar os banners na galeria (só o Android 9 e anteriores pedem). -->
@@ -47,6 +48,15 @@
                     android:host="login-callback" />
             </intent-filter>
         </activity>
+        <!-- Telas do Paywall Builder do Adapty (AdaptyUI), que o app não usa:
+             o SDK as trava na vertical e a Play Console avisa que isso
+             quebra em tablets e dobráveis (Android 16 ignora a trava). -->
+        <activity
+            android:name="com.adapty.internal.crossplatform.ui.AdaptyUiActivity"
+            tools:remove="android:screenOrientation" />
+        <activity
+            android:name="com.adapty.internal.crossplatform.ui.AdaptyUiOnboardingActivity"
+            tools:remove="android:screenOrientation" />
         <!-- Push (Firebase): o ícone monocromático da barra de status e a cor
              de destaque, no lugar do ícone do app (que vira um quadrado). -->
         <meta-data
