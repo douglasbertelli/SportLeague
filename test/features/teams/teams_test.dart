@@ -52,8 +52,10 @@ import 'package:sport_league/features/games/presentation/games_tab.dart';
 import 'package:sport_league/features/games/presentation/new_friendly.dart';
 import 'package:sport_league/features/home/presentation/team_dashboard.dart';
 import 'package:sport_league/features/teams/data/team_repository.dart';
+import 'package:sport_league/features/teams/data/opponent_rating_repository.dart';
 import 'package:sport_league/features/teams/domain/season.dart';
 import 'package:sport_league/features/teams/domain/team.dart';
+import 'package:sport_league/features/teams/domain/team_rating.dart';
 import 'package:sport_league/features/teams/presentation/team_form_page.dart';
 import 'package:sport_league/features/teams/domain/team_stats.dart';
 import 'package:sport_league/features/teams/presentation/team_logo.dart';
@@ -89,6 +91,7 @@ Future<ProviderContainer> _container({
   FakePlayerStatsRepository? playerStats,
   FakeGameEventRepository? events,
   FakeLineupRepository? lineups,
+  FakeOpponentRatingRepository? opponentRatings,
   bool coach = false,
   bool player = false,
   CropSquare? cropSquare,
@@ -133,6 +136,9 @@ Future<ProviderContainer> _container({
       ),
       venueRepositoryProvider.overrideWithValue(
         venues ?? FakeVenueRepository(),
+      ),
+      opponentRatingRepositoryProvider.overrideWithValue(
+        opponentRatings ?? FakeOpponentRatingRepository(),
       ),
       if (pickImage != null) pickImageProvider.overrideWithValue(pickImage),
       cropSquareProvider.overrideWithValue(
@@ -1495,6 +1501,81 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await tester.pump();
       }
+    });
+
+    testWidgets('depois do jogo, o dono avalia o adversário', (tester) async {
+      final ratings = FakeOpponentRatingRepository();
+      Game game({String? opponentTeamId}) => Game(
+        id: opponentTeamId == null ? 'g2' : 'g1',
+        teamId: 'team-a',
+        opponent: opponentTeamId == null ? 'Convidado FC' : 'Real Bairro',
+        opponentTeamId: opponentTeamId,
+        status: GameStatus.scheduled,
+        modality: Modality.society,
+        scheduledAt: DateTime(2026, 10, 18, 15),
+      );
+      final container = await _container(
+        teams: FakeTeamRepository([teamA]),
+        games: FakeGameRepository({
+          'team-a': [game(opponentTeamId: 'team-rival'), game()],
+        }),
+        opponentRatings: ratings,
+      );
+      await _pumpTab(
+        tester,
+        container,
+        GamesTab(now: DateTime(2026, 10, 22, 12)),
+      );
+      await tester.tap(find.text('Realizados (2)'));
+      await tester.pumpAndSettle();
+
+      // Time convidado (sem cadastro) não tem perfil para avaliar.
+      final menus = find.byTooltip('Ações do amistoso');
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(menus.at(i));
+        await tester.pumpAndSettle();
+        final rival = find
+            .text('Amistoso contra Real Bairro')
+            .evaluate()
+            .isNotEmpty;
+        expect(
+          find.text('Avaliar adversário'),
+          rival ? findsOneWidget : findsNothing,
+        );
+        if (rival) break;
+        await tester.tap(find.text('Fechar'));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.text('Avaliar adversário'));
+      await tester.pumpAndSettle();
+      expect(find.text('Avaliar Real Bairro'), findsOneWidget);
+
+      // Sem os três critérios, não salva.
+      await tester.tap(find.byTooltip('Organização: 5 de 5'));
+      await tester.tap(find.text('Salvar avaliação'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dê as estrelas dos três critérios.'), findsOneWidget);
+      expect(ratings.saved, isEmpty);
+
+      await tester.tap(find.byTooltip('Pontualidade: 4 de 5'));
+      await tester.tap(find.byTooltip('Fair play: 3 de 5'));
+      await tester.enterText(find.byType(TextField), 'Jogo limpo');
+      await tester.tap(find.text('Salvar avaliação'));
+      await tester.pumpAndSettle();
+
+      expect(ratings.saved, hasLength(1));
+      final saved = ratings.saved.single;
+      expect(saved.gameId, 'g1');
+      expect(saved.raterTeamId, 'team-a');
+      expect(saved.ratedTeamId, 'team-rival');
+      expect(saved.scores, {
+        RatingCriterion.organization: 5,
+        RatingCriterion.punctuality: 4,
+        RatingCriterion.fairPlay: 3,
+      });
+      expect(saved.comment, 'Jogo limpo');
+      expect(find.text('Avaliação salva. Obrigado!'), findsOneWidget);
     });
 
     testWidgets('o resultado vira imagem para compartilhar', (tester) async {

@@ -24,6 +24,7 @@ import '../../games/domain/player_stats.dart';
 import 'season_button.dart';
 import 'team_logo.dart';
 import 'team_ratings.dart';
+import 'team_reputation.dart';
 import 'team_stats_widgets.dart';
 import '../../../core/widgets/skeletons.dart';
 
@@ -173,6 +174,14 @@ class _Profile extends StatelessWidget {
                   ],
                 ),
               ),
+              // Resumo da reputação; tocar abre "Sobre o time", com os
+              // detalhes.
+              Builder(
+                builder: (context) => ReputationBadge(
+                  teamId: team.id!,
+                  onTap: () => DefaultTabController.of(context).animateTo(1),
+                ),
+              ),
             ],
           ),
         ),
@@ -281,6 +290,7 @@ class _Profile extends StatelessWidget {
               subtitle: Text(label),
             ),
         ],
+        TeamReputationSection(team: team),
         TeamRatingsSection(team: team),
       ],
     );

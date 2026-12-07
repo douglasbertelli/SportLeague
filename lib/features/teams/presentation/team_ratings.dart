@@ -419,7 +419,7 @@ class TeamRatingsSection extends ConsumerWidget {
                     child: Column(
                       children: [
                         for (final criterion in RatingCriterion.values)
-                          _CriterionBar(
+                          CriterionBar(
                             label: criterion.label,
                             value: summary.averageOf(criterion)!,
                           ),
@@ -450,8 +450,8 @@ class TeamRatingsSection extends ConsumerWidget {
 }
 
 /// "Organização ▬▬▬▬▭ 4,2".
-class _CriterionBar extends StatelessWidget {
-  const _CriterionBar({required this.label, required this.value});
+class CriterionBar extends StatelessWidget {
+  const CriterionBar({super.key, required this.label, required this.value});
 
   final String label;
   final double value;

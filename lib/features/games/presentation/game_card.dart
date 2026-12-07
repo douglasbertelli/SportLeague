@@ -13,6 +13,8 @@ import '../../banners/presentation/banner_editor_page.dart';
 import '../../teams/data/team_repository.dart';
 import '../../teams/domain/team.dart' show Modality;
 import '../../teams/presentation/team_logo.dart';
+import '../../teams/presentation/team_reputation.dart'
+    show showOpponentRatingSheet;
 import '../data/dispute_repository.dart';
 import '../data/game_repository.dart';
 import '../domain/game.dart';
@@ -46,6 +48,7 @@ enum _GameAction {
   presence,
   share,
   banner,
+  rate,
 }
 
 /// Card do amistoso do ponto de vista do time ativo ([viewerTeamId]): o time
@@ -106,7 +109,16 @@ class _GameCardState extends ConsumerState<GameCard> {
       _GameAction.share,
     // O dono monta um banner do jogo (anúncio, resultado, convocação).
     if (_canManage && _game.status != GameStatus.canceled) _GameAction.banner,
+    // Depois do jogo, o dono avalia o adversário cadastrado (reputação).
+    if (_canRateOpponent) _GameAction.rate,
   ];
+
+  /// Jogo terminado contra um time cadastrado: o dono avalia o adversário.
+  bool get _canRateOpponent =>
+      _canManage &&
+      _game.status == GameStatus.scheduled &&
+      widget.stage == GameStage.played &&
+      _game.opponentTeamIdFor(widget.viewerTeamId) != null;
 
   List<_GameAction> _statusActions(ScoreDispute? dispute) {
     final isHost = _game.isHostedBy(widget.viewerTeamId);
@@ -182,6 +194,7 @@ class _GameCardState extends ConsumerState<GameCard> {
                     _GameAction.presence => Icons.how_to_reg_outlined,
                     _GameAction.share => Icons.share_outlined,
                     _GameAction.banner => Icons.auto_awesome_outlined,
+                    _GameAction.rate => Icons.star_outline,
                   }),
                   iconColor: action == _GameAction.cancel ? colors.error : null,
                   textColor: action == _GameAction.cancel ? colors.error : null,
@@ -198,6 +211,7 @@ class _GameCardState extends ConsumerState<GameCard> {
                     _GameAction.presence => 'Pedir confirmação de presença',
                     _GameAction.share => 'Compartilhar resultado',
                     _GameAction.banner => 'Criar banner',
+                    _GameAction.rate => 'Avaliar adversário',
                   }),
                   onTap: () => Navigator.of(context).pop(action),
                 ),
@@ -345,6 +359,15 @@ class _GameCardState extends ConsumerState<GameCard> {
           template: played ? BannerTemplate.result : BannerTemplate.gameDay,
           game: _game,
         ),
+      );
+    }
+    if (action == _GameAction.rate) {
+      return showOpponentRatingSheet(
+        context,
+        gameId: _game.id!,
+        raterTeamId: widget.viewerTeamId,
+        ratedTeamId: _game.opponentTeamIdFor(widget.viewerTeamId)!,
+        ratedName: _game.opponentNameFor(widget.viewerTeamId),
       );
     }
     if (action == _GameAction.share) {

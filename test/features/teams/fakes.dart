@@ -1,4 +1,7 @@
 import 'package:sport_league/core/media/picked_image.dart';
+import 'package:sport_league/features/teams/data/opponent_rating_repository.dart';
+import 'package:sport_league/features/teams/domain/opponent_rating.dart';
+import 'package:sport_league/features/teams/domain/team_rating.dart';
 import 'package:sport_league/features/athletes/data/athlete_repository.dart';
 import 'package:sport_league/features/athletes/domain/athlete.dart';
 import 'package:sport_league/features/availability/data/availability_repository.dart';
@@ -733,4 +736,53 @@ class FakeGameEventRepository implements GameEventRepository {
     shared.add(gameId);
     return 'https://app.sportleague.com.br/j/abc123defg';
   }
+}
+
+/// Avaliações entre adversários em memória.
+class FakeOpponentRatingRepository implements OpponentRatingRepository {
+  FakeOpponentRatingRepository({Map<String, List<OpponentRating>>? byTeam})
+    : byTeam = byTeam ?? {};
+
+  /// Avaliações recebidas, por time avaliado.
+  final Map<String, List<OpponentRating>> byTeam;
+  final saved =
+      <
+        ({
+          String gameId,
+          String raterTeamId,
+          String ratedTeamId,
+          Map<RatingCriterion, int> scores,
+          String? comment,
+        })
+      >[];
+
+  @override
+  Future<List<OpponentRating>> reputation(String teamId) async =>
+      byTeam[teamId] ?? const [];
+
+  @override
+  Future<({Map<RatingCriterion, int> scores, String? comment})?> mine({
+    required String gameId,
+    required String raterTeamId,
+  }) async {
+    final last = saved
+        .where((s) => s.gameId == gameId && s.raterTeamId == raterTeamId)
+        .lastOrNull;
+    return last == null ? null : (scores: last.scores, comment: last.comment);
+  }
+
+  @override
+  Future<void> save({
+    required String gameId,
+    required String raterTeamId,
+    required String ratedTeamId,
+    required Map<RatingCriterion, int> scores,
+    String? comment,
+  }) async => saved.add((
+    gameId: gameId,
+    raterTeamId: raterTeamId,
+    ratedTeamId: ratedTeamId,
+    scores: scores,
+    comment: comment,
+  ));
 }
