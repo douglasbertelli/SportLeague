@@ -98,8 +98,8 @@ const appColors = <AppColor>[
   AppColor(
     'green',
     'Verde SportLeague',
-    Color(0xFF9DE56F),
-    darkPrimary: Color(0xFF9DE56F),
+    Color(0xFF07F469),
+    darkPrimary: Color(0xFF07F469),
     // O padrão: no escuro, fundo preto como o site e o logo.
     pureBlack: true,
   ),
