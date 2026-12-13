@@ -37,7 +37,7 @@ final _game = Game(
 /// Estilo só com a DM Sans (vem com o app): os testes não baixam fontes.
 const _offlineStyle = BannerStyle(
   background: Color(0xFF111111),
-  accent: Color(0xFF9DE56F),
+  accent: Color(0xFF07F469),
   text: Colors.white,
   titleFont: BannerFont.dmSans,
   bodyFont: BannerFont.dmSans,
@@ -146,8 +146,8 @@ void main() {
     });
 
     test('o padrão do time escurece o fundo e mantém o destaque visível', () {
-      final green = BannerStyle.forTeam(const Color(0xFF9DE56F));
-      expect(green.accent, const Color(0xFF9DE56F));
+      final green = BannerStyle.forTeam(const Color(0xFF07F469));
+      expect(green.accent, const Color(0xFF07F469));
       expect(
         ThemeData.estimateBrightnessForColor(green.background),
         Brightness.dark,
