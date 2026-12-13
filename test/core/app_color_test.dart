@@ -74,10 +74,10 @@ void main() {
 
   test('o padrão é o verde do logo', () async {
     final brand = appColors.first;
-    expect(brand.color, const Color(0xFF07F469));
+    expect(brand.color, const Color(0xFF9DE56F));
     // No escuro, o verde exato do logo; no claro, um tom mais escuro, que
     // contrasta com o fundo branco.
-    expect(AppTheme.dark().colorScheme.primary, const Color(0xFF07F469));
+    expect(AppTheme.dark().colorScheme.primary, const Color(0xFF9DE56F));
     expect(AppTheme.dark().colorScheme.onPrimary, Colors.black);
     // No escuro, fundo preto (#000000) e cartões em cinza neutro, sem o tom
     // verde (como o site).
