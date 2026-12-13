@@ -410,7 +410,7 @@ enum BannerBrandColor {
   final String label;
 
   /// O verde do símbolo nos arquivos do logo.
-  static const brandGreen = Color(0xFF07F469);
+  static const brandGreen = Color(0xFF9DE56F);
 
   /// As cores do desenho e das letras com o [style].
   ({Color mark, Color word}) resolve(BannerStyle style) {
