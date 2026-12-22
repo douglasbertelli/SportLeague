@@ -3,7 +3,8 @@ import '../../venues/domain/venue.dart';
 enum Sport {
   football('Futebol'),
   volleyball('Vôlei'),
-  basketball('Basquete');
+  basketball('Basquete'),
+  tennis('Tênis');
 
   const Sport(this.label);
 
@@ -31,7 +32,9 @@ enum Modality {
   volleyballIndoor('Quadra', Sport.volleyball, 'volleyball_indoor'),
   volleyballBeach('Praia', Sport.volleyball, 'volleyball_beach'),
   basketballCourt('5x5', Sport.basketball, 'basketball_court'),
-  basketball3x3('3x3', Sport.basketball, 'basketball_3x3');
+  basketball3x3('3x3', Sport.basketball, 'basketball_3x3'),
+  tennisSingles('Simples', Sport.tennis, 'tennis_singles'),
+  tennisDoubles('Duplas', Sport.tennis, 'tennis_doubles');
 
   const Modality(this.label, this.sport, [this._key]);
 

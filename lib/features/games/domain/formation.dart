@@ -47,9 +47,11 @@ PitchKind pitchFor(Modality? modality) => switch (modality) {
   // quadra só para o switch ser completo.
   Modality.volleyballIndoor ||
   Modality.volleyballBeach ||
-  // Nem o basquete.
+  // Nem o basquete nem o tênis.
   Modality.basketballCourt ||
   Modality.basketball3x3 ||
+  Modality.tennisSingles ||
+  Modality.tennisDoubles ||
   null => PitchKind.court,
 };
 
