@@ -29,6 +29,7 @@ class SportRules {
     required this.eventKinds,
     required this.supportsFieldLineup,
     required this.usesDominantFoot,
+    this.knockoutByes = false,
     this.sets,
     this.quarters,
     this.games,
@@ -63,6 +64,10 @@ class SportRules {
 
   /// Como o empate se resolve no mata-mata.
   final KnockoutTiebreak knockoutTiebreak;
+
+  /// Se o mata-mata aceita qualquer número de inscritos, com folgas na primeira
+  /// fase (tênis). Nos outros, só 4, 8, 16 ou 32.
+  final bool knockoutByes;
 
   /// Como se chama o ponto do placar ("gol", "ponto"…).
   final ScoreUnit scoreUnit;
@@ -1098,6 +1103,7 @@ const tennisRules = SportRules(
   hasClock: false,
   allowsDraw: false,
   knockoutTiebreak: KnockoutTiebreak.none,
+  knockoutByes: true,
   scoreUnit: ScoreUnit('set', 'sets'),
   // Nenhuma estatística soma no placar do tênis; o ace é o destaque.
   scoringStatKey: 'aces',

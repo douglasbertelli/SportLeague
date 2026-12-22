@@ -167,6 +167,11 @@ class Championship {
   final MatchFormat? matchFormat;
   final bool noAd;
 
+  /// Tênis: "Super tie-break · sem vantagem"; nulo nos outros esportes.
+  String? get matchFormatLabel => matchFormat == null
+      ? null
+      : '${matchFormat!.label}${noAd ? ' · sem vantagem' : ''}';
+
   /// "3 amarelos = 1 jogo · vermelho = 1 jogo" (ou "sem suspensão").
   String get suspensionRule {
     final parts = [
@@ -220,6 +225,11 @@ class Championship {
     'red_games': redGames,
     // Só o vôlei tem melhor de; no futebol fica nulo.
     'best_of': bestOf,
+    // Só o tênis tem formato de partida.
+    if (modality.sport == Sport.tennis) ...{
+      'match_format': matchFormat?.key,
+      'no_ad': noAd,
+    },
   };
 
   Championship copyWith({

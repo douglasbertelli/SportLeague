@@ -61,6 +61,16 @@ class _ChampionshipFormPageState extends ConsumerState<ChampionshipFormPage> {
   /// Vôlei: melhor de 3 ou de 5; sem escolha, o padrão da modalidade.
   late int? _bestOf = widget.championship?.bestOf;
 
+  /// Tênis: o formato das partidas e se são sem vantagem (no-ad).
+  late MatchFormat? _matchFormat = widget.championship?.matchFormat;
+  late bool _noAd = widget.championship?.noAd ?? false;
+
+  /// Formato das partidas; nulo fora do tênis.
+  MatchFormat? get _effectiveMatchFormat => switch (_rules.games) {
+    final games? => _matchFormat ?? games.defaultFormat,
+    null => null,
+  };
+
   SportRules get _rules => rulesForModality(_modality);
 
   /// Melhor de do vôlei; nulo nos outros esportes.
@@ -122,6 +132,8 @@ class _ChampionshipFormPageState extends ConsumerState<ChampionshipFormPage> {
       yellowLimit: _hasCards ? _yellowLimit : 0,
       redGames: _hasCards ? _redGames : 0,
       bestOf: _effectiveBestOf,
+      matchFormat: _effectiveMatchFormat,
+      noAd: _effectiveMatchFormat != null && _noAd,
     );
     try {
       final repository = ref.read(championshipRepositoryProvider);
@@ -211,8 +223,45 @@ class _ChampionshipFormPageState extends ConsumerState<ChampionshipFormPage> {
                     setState(() => _bestOf = selection.first),
               ),
             ],
+            // Tênis: formato da partida e no-ad para todos os jogos.
+            if (_rules.games case final games?) ...[
+              const SizedBox(height: 16),
+              DropdownButtonFormField<MatchFormat>(
+                initialValue: _effectiveMatchFormat,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'Formato das partidas',
+                  helperText: _effectiveMatchFormat?.description,
+                  helperMaxLines: 2,
+                ),
+                items: [
+                  for (final format in games.formats)
+                    DropdownMenuItem(value: format, child: Text(format.label)),
+                ],
+                onChanged: (format) => setState(() => _matchFormat = format),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Sem vantagem (no-ad)'),
+                subtitle: const Text(
+                  'No 40 iguais, o próximo ponto decide o game',
+                ),
+                value: _noAd,
+                onChanged: (value) => setState(() => _noAd = value),
+              ),
+            ],
             const SizedBox(height: 24),
             Text('Formato', style: theme.textTheme.titleMedium),
+            if (_rules.knockoutByes) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Recomendado: pontos corridos com 3 ou 4 inscritos; mata-mata '
+                'com 5 ou mais.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             RadioGroup<ChampionshipFormat>(
               groupValue: _format,

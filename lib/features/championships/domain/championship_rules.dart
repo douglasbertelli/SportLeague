@@ -72,6 +72,10 @@ String? cannotGenerate(Championship championship, int teams) {
       return 'Confirme pelo menos $least times: os $qualifiers primeiros vão '
           'para o mata-mata (agora são $teams).';
     case ChampionshipFormat.knockout:
+      // Com folgas (tênis), qualquer número a partir de 3.
+      if (rulesForModality(championship.modality).knockoutByes) {
+        return teams < 3 ? 'Confirme pelo menos 3 inscritos.' : null;
+      }
       if (_isPowerOfTwo(teams) && teams >= 4) return null;
       return 'O mata-mata precisa de 4, 8, 16 ou 32 times confirmados '
           '(agora são $teams).';
@@ -84,6 +88,29 @@ String? cannotGenerate(Championship championship, int teams) {
       }
       return null;
   }
+}
+
+/// Mata-mata com folgas (tênis): quantos dos [teams] confirmados passam direto
+/// pela primeira fase. Zero quando fecham o chaveamento ou não há folgas.
+int knockoutByes(Championship championship, int teams) =>
+    championship.format == ChampionshipFormat.knockout &&
+        teams >= 3 &&
+        rulesForModality(championship.modality).knockoutByes
+    ? bracketSize(teams) - teams
+    : 0;
+
+/// Tênis: o formato recomendado para os [teams] confirmados, quando não é o
+/// escolhido (3 ou 4, todos contra todos; 5 ou mais, mata-mata). Só sugere.
+String? formatHint(Championship championship, int teams) {
+  if (!rulesForModality(championship.modality).knockoutByes) return null;
+  return switch (championship.format) {
+    ChampionshipFormat.knockout when teams == 3 || teams == 4 =>
+      'Com $teams inscritos, o recomendado é pontos corridos: todos jogam '
+          'contra todos.',
+    ChampionshipFormat.league when teams >= 5 =>
+      'Com $teams inscritos, o recomendado é o mata-mata.',
+    _ => null,
+  };
 }
 
 /// Menor potência de 2 que cabe [n] (o tamanho do chaveamento).
@@ -362,7 +389,12 @@ List<PlannedMatch> planChampionship(
     [...ids]..shuffle(random),
     doubleRound: championship.doubleRound,
   ),
-  ChampionshipFormat.knockout => knockoutBracket([...ids]..shuffle(random)),
+  // O sorteio também decide quem folga (só nos esportes com folgas).
+  ChampionshipFormat.knockout => knockoutBracket(
+    _isPowerOfTwo(ids.length)
+        ? ([...ids]..shuffle(random))
+        : seededBracket([...ids]..shuffle(random)),
+  ),
   ChampionshipFormat.groups => [
     for (final label in groupLabels.take(championship.groupCount!))
       ...roundRobin(

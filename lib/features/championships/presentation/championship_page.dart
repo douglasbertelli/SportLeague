@@ -195,12 +195,18 @@ class _ChampionshipPageState extends ConsumerState<ChampionshipPage> {
       if (drawn == null) return;
       groups = drawn;
     } else {
+      final byes = knockoutByes(championship, confirmed.length);
+      final byesNote = switch (byes) {
+        0 => '',
+        1 => ' Uma folga: um sorteado passa direto pela primeira fase.',
+        _ => ' $byes folgas: $byes sorteados passam direto pela primeira fase.',
+      };
       final ok = await confirmAction(
         context,
         title: 'Gerar a tabela?',
         message:
             'O app sorteia os jogos dos ${confirmed.length} times '
-            'confirmados. Depois não dá para incluir nem tirar times.'
+            'confirmados.$byesNote Depois não dá para incluir nem tirar times.'
             '$pendingNote',
         confirmLabel: 'Gerar tabela',
       );
@@ -1441,7 +1447,12 @@ class _TeamsTab extends StatelessWidget {
             leading: const Icon(Icons.info_outline),
             title: Text(championship.summary),
             subtitle: Text(
-              '${championship.modality.label} · ${championship.status.label}'
+              '${championship.modality.label} · '
+              '${switch (championship.matchFormatLabel) {
+                final label? => '$label · ',
+                null => '',
+              }}'
+              '${championship.status.label}'
               '${draft ? ' · $confirmed${total == null ? '' : ' de $total'} confirmados' : ''}',
             ),
           ),
@@ -1473,6 +1484,17 @@ class _TeamsTab extends StatelessWidget {
               ),
             ],
           ),
+          // Tênis: o formato recomendado para o número de confirmados.
+          if (formatHint(championship, confirmed) case final hint?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                hint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
         ],
         const SizedBox(height: 8),
         if (teams.isEmpty)

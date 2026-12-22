@@ -192,6 +192,13 @@ aparece para o usuário.
 - Hoje o mata-mata puro exige 4, 8, 16 ou 32 times. Com outro número, sorteio
   com folgas (*byes*) na primeira fase.
 
+> **Como ficou:** sem migration, porque o banco já aceitava o formato no
+> campeonato. `knockoutByes` nas regras do esporte liga as folgas, só no tênis:
+> mata-mata a partir de 3 inscritos, com as folgas da primeira fase no sorteio.
+> Futebol, vôlei e basquete continuam exigindo 4, 8, 16 ou 32. A sugestão de
+> formato aparece no cadastro e, com os confirmados, antes de gerar a tabela;
+> ela não bloqueia.
+
 ### Etapa 6 — Súmula e rankings (app e site)
 
 - Aces, winners e duplas faltas; rankings do time e do campeonato.
