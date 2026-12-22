@@ -641,6 +641,11 @@ class _GameCardState extends ConsumerState<GameCard> {
                         tieBreaks: _game.tieBreaks,
                       ),
                     ],
+                    // Tênis: vitória ou derrota por W.O. ou desistência.
+                    if (_game.outcomeLabelFor(viewer) case final outcome?) ...[
+                      const SizedBox(height: 12),
+                      Text(outcome, style: mutedStyle),
+                    ],
                     if (statusLine != null) ...[
                       const SizedBox(height: 12),
                       Text(statusLine, style: mutedStyle),

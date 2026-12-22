@@ -29,6 +29,7 @@ Future<PeriodScores?> showSetsSheet(
   format: game.matchFormat,
   initial: game.setScores,
   initialTieBreaks: game.tieBreaks,
+  initialOutcome: (type: game.resultType, firstWon: game.hostWon),
   firstName: myTeam,
   secondName: opponent,
   requireComplete: requireComplete,
@@ -37,7 +38,8 @@ Future<PeriodScores?> showSetsSheet(
 /// Lança os sets (vôlei, tênis) ou quartos (basquete) de uma partida da [modality]
 /// (jogo do time ou jogo de campeonato): cada período é ([firstName],
 /// [secondName]). Com [requireComplete], só devolve a partida terminada.
-/// Nulo se voltar. [format] e [initialTieBreaks]: só no tênis.
+/// Nulo se voltar. [format], [initialTieBreaks] e [initialOutcome] (como
+/// terminou): só no tênis.
 Future<PeriodScores?> showSetsEditor(
   BuildContext context, {
   required Modality? modality,
@@ -48,6 +50,7 @@ Future<PeriodScores?> showSetsEditor(
   required bool requireComplete,
   MatchFormat? format,
   List<int?>? initialTieBreaks,
+  MatchOutcome? initialOutcome,
 }) => showAppSheet<PeriodScores>(
   context,
   builder: (_) => _SetsSheet(
@@ -56,6 +59,7 @@ Future<PeriodScores?> showSetsEditor(
     format: format,
     initial: initial,
     initialTieBreaks: initialTieBreaks,
+    initialOutcome: initialOutcome,
     myTeam: firstName,
     opponent: secondName,
     requireComplete: requireComplete,
@@ -71,9 +75,7 @@ Future<bool> saveSets(
   required PeriodScores scores,
 }) async {
   try {
-    await ref
-        .read(gameRepositoryProvider)
-        .setSets(game.id!, scores.sets, tieBreaks: scores.tieBreaks);
+    await ref.read(gameRepositoryProvider).setSets(game.id!, scores);
     ref
       ..invalidate(teamGamesProvider(teamId))
       ..invalidate(teamStatsProvider(teamId));
@@ -93,6 +95,7 @@ class _SetsSheet extends StatefulWidget {
     required this.format,
     required this.initial,
     required this.initialTieBreaks,
+    required this.initialOutcome,
     required this.myTeam,
     required this.opponent,
     required this.requireComplete,
@@ -103,6 +106,7 @@ class _SetsSheet extends StatefulWidget {
   final MatchFormat? format;
   final List<(int, int)>? initial;
   final List<int?>? initialTieBreaks;
+  final MatchOutcome? initialOutcome;
   final String myTeam;
   final String opponent;
   final bool requireComplete;
@@ -137,6 +141,11 @@ class _SetsSheetState extends State<_SetsSheet> {
         text: '${tieBreakOf(widget.initialTieBreaks, i) ?? ''}',
       ),
   ];
+
+  /// Tênis: como terminou e, no W.O. e na desistência, se [_SetsSheet.myTeam]
+  /// venceu.
+  late ResultType _type = widget.initialOutcome?.type ?? ResultType.normal;
+  late bool? _firstWon = widget.initialOutcome?.firstWon;
 
   String? _error;
 
@@ -235,7 +244,50 @@ class _SetsSheetState extends State<_SetsSheet> {
     return 'Adicionar set';
   }
 
+  /// Tênis: W.O. ou desistência, com quem venceu.
+  void _submitOutcome(GameSetRules games) {
+    var rows = const <(int, int)>[];
+    if (_type == ResultType.retirement) {
+      // Parou antes do set começar: a última linha fica em branco.
+      final last = _rows.last;
+      if (last.$1.text.isEmpty && last.$2.text.isEmpty) {
+        if (_rows.length > 1) {
+          _removeRow();
+          return _submitOutcome(games);
+        }
+      } else {
+        final read = _read();
+        final problem = read == null
+            ? 'Preencha os games de cada set.'
+            : games.retirementProblem(read, format: _format);
+        if (problem != null) {
+          setState(() => _error = problem);
+          return;
+        }
+        rows = read!;
+      }
+    }
+    if (_firstWon == null) {
+      setState(() => _error = 'Escolha quem venceu.');
+      return;
+    }
+    Navigator.of(context).pop((
+      sets: rows,
+      tieBreaks: _typedTieBreaks(games, rows),
+      outcome: (type: _type, firstWon: _firstWon),
+    ));
+  }
+
+  List<int?>? _typedTieBreaks(GameSetRules games, List<(int, int)> rows) =>
+      games.tieBreaksFor(rows, [
+        for (final points in _tieBreaks) int.tryParse(points.text),
+      ], format: _format);
+
   void _submit() {
+    if (_games case final games? when _type != ResultType.normal) {
+      _submitOutcome(games);
+      return;
+    }
     final rows = _read();
     if (rows == null) {
       setState(
@@ -259,9 +311,8 @@ class _SetsSheetState extends State<_SetsSheet> {
       }
       Navigator.of(context).pop((
         sets: rows,
-        tieBreaks: games.tieBreaksFor(rows, [
-          for (final points in _tieBreaks) int.tryParse(points.text),
-        ], format: _format),
+        tieBreaks: _typedTieBreaks(games, rows),
+        outcome: (type: ResultType.normal, firstWon: null),
       ));
       return;
     }
@@ -281,7 +332,7 @@ class _SetsSheetState extends State<_SetsSheet> {
         );
         return;
       }
-      Navigator.of(context).pop((sets: rows, tieBreaks: null));
+      Navigator.of(context).pop((sets: rows, tieBreaks: null, outcome: null));
       return;
     }
     final sets = _sets!;
@@ -304,7 +355,7 @@ class _SetsSheetState extends State<_SetsSheet> {
       );
       return;
     }
-    Navigator.of(context).pop((sets: rows, tieBreaks: null));
+    Navigator.of(context).pop((sets: rows, tieBreaks: null, outcome: null));
   }
 
   @override
@@ -342,55 +393,108 @@ class _SetsSheetState extends State<_SetsSheet> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (index, (mine, theirs)) in _rows.indexed) ...[
-            Text(_name(index), style: theme.textTheme.titleSmall),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                field(mine, widget.myTeam),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
-                  ),
-                  child: Text('×', style: theme.textTheme.titleLarge),
+          if (_games != null) ...[
+            SegmentedButton<ResultType>(
+              segments: const [
+                ButtonSegment(value: ResultType.normal, label: Text('Normal')),
+                ButtonSegment(value: ResultType.walkover, label: Text('W.O.')),
+                ButtonSegment(
+                  value: ResultType.retirement,
+                  label: Text('Desistência', maxLines: 1),
                 ),
-                field(theirs, widget.opponent),
+              ],
+              selected: {_type},
+              showSelectedIcon: false,
+              onSelectionChanged: (selection) => setState(() {
+                _type = selection.first;
+                _error = null;
+              }),
+            ),
+            const SizedBox(height: 12),
+            if (_type != ResultType.normal) ...[
+              DropdownButtonFormField<bool>(
+                initialValue: _firstWon,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'Quem venceu',
+                  helperText: _type == ResultType.walkover
+                      ? 'Na classificação, conta como '
+                            '${_format.gamesPerSet}/${_format.gamesPerSet ~/ 2} '
+                            'em cada set'
+                      : 'Lance os games até a parada. O vencedor leva os que '
+                            'faltavam',
+                  helperMaxLines: 2,
+                ),
+                items: [
+                  for (final (won, name) in [
+                    (true, widget.myTeam),
+                    (false, widget.opponent),
+                  ])
+                    DropdownMenuItem(
+                      value: won,
+                      child: Text(name, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (won) => setState(() {
+                  _firstWon = won;
+                  _error = null;
+                }),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ],
+          // No W.O. ninguém jogou: sem sets.
+          if (_type != ResultType.walkover) ...[
+            for (final (index, (mine, theirs)) in _rows.indexed) ...[
+              Text(_name(index), style: theme.textTheme.titleSmall),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  field(mine, widget.myTeam),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    child: Text('×', style: theme.textTheme.titleLarge),
+                  ),
+                  field(theirs, widget.opponent),
+                ],
+              ),
+              if (_wentToTieBreak(index))
+                TextField(
+                  controller: _tieBreaks[index],
+                  decoration: const InputDecoration(
+                    labelText: 'Pontos de quem perdeu o tie-break',
+                    helperText: 'Opcional: no 7-6(5), é o 5',
+                    counterText: '',
+                  ),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  maxLength: 2,
+                ),
+              const SizedBox(height: 8),
+            ],
+            // Quebra a linha quando os dois botões não cabem ("Adicionar
+            // prorrogação" e "Tirar o último" na tela estreita).
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                if (_canAdd)
+                  TextButton.icon(
+                    onPressed: _addRow,
+                    icon: const Icon(Icons.add),
+                    label: Text(_addLabel),
+                  ),
+                if (_rows.length > 1)
+                  TextButton.icon(
+                    onPressed: _removeRow,
+                    icon: const Icon(Icons.remove),
+                    label: const Text('Tirar o último'),
+                  ),
               ],
             ),
-            if (_wentToTieBreak(index))
-              TextField(
-                controller: _tieBreaks[index],
-                decoration: const InputDecoration(
-                  labelText: 'Pontos de quem perdeu o tie-break',
-                  helperText: 'Opcional: no 7-6(5), é o 5',
-                  counterText: '',
-                ),
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                maxLength: 2,
-              ),
-            const SizedBox(height: 8),
           ],
-          // Quebra a linha quando os dois botões não cabem ("Adicionar
-          // prorrogação" e "Tirar o último" na tela estreita).
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              if (_canAdd)
-                TextButton.icon(
-                  onPressed: _addRow,
-                  icon: const Icon(Icons.add),
-                  label: Text(_addLabel),
-                ),
-              if (_rows.length > 1)
-                TextButton.icon(
-                  onPressed: _removeRow,
-                  icon: const Icon(Icons.remove),
-                  label: const Text('Tirar o último'),
-                ),
-            ],
-          ),
           if (_error case final error?)
             Text(
               error,
@@ -521,6 +625,17 @@ class _LiveSetsScoreState extends ConsumerState<LiveSetsScore> {
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),
+        ],
+        // Tênis: W.O. ou desistência.
+        if (game.outcomeLabelFor(viewer) case final outcome?) ...[
+          const SizedBox(height: 8),
+          Text(
+            outcome,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
         if (overtime) ...[
           const SizedBox(height: 8),

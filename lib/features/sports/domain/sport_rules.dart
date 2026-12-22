@@ -336,6 +336,7 @@ class StandingsRules {
     int? closeWin,
     int? closeLoss,
     this.superTieBreakAsGame = false,
+    this.walkoverEliminates = false,
     required this.tiebreakers,
   }) : closeWin = closeWin ?? win,
        closeLoss = closeLoss ?? loss;
@@ -352,6 +353,9 @@ class StandingsRules {
   /// Tênis: o super tie-break conta como um game no saldo de games (10x8 vira
   /// 1x0).
   final bool superTieBreakAsGame;
+
+  /// Se quem perde por W.O. no grupo está eliminado (tênis, FPT).
+  final bool walkoverEliminates;
 
   /// Quanto o [set] soma no saldo dentro dos sets, de cada lado.
   (int, int) setCount((int, int) set) {
@@ -715,6 +719,37 @@ class GameSetRules {
     return null;
   }
 
+  /// O que impede salvar os [sets] de quem desistiu; nulo se valem. O último
+  /// set pode ter parado no meio, mas a partida não pode ter vencedor.
+  String? retirementProblem(
+    List<(int, int)> sets, {
+    required MatchFormat format,
+  }) {
+    if (sets.isEmpty) return null;
+    if (matchResult(sets, format: format) != null) {
+      return 'A partida terminou jogando: escolha "Normal".';
+    }
+    if (progress(sets, format: format) != null) return null;
+    final before = problem(
+      sets.sublist(0, sets.length - 1),
+      format: format,
+      requireComplete: false,
+    );
+    if (before != null) return before;
+    final (a, b) = sets.last;
+    final (high, low) = a > b ? (a, b) : (b, a);
+    final stopped = format.isSuperTieBreak(sets.length)
+        ? high < superTieBreakPoints || high - low < minLead
+        : high < format.gamesPerSet ||
+              (high == format.gamesPerSet && high - low < minLead);
+    final over =
+        sets.length > format.bestOf ||
+        matchResult(sets.sublist(0, sets.length - 1), format: format) != null;
+    return stopped && !over
+        ? null
+        : problem(sets, format: format, requireComplete: false);
+  }
+
   /// Sets vencidos até agora (a partida em andamento). Nulo se algum set não
   /// terminou ou se há set depois de alguém já ter vencido.
   ({int a, int b})? progress(
@@ -1034,6 +1069,7 @@ const tennisStandings = StandingsRules(
   draw: 0,
   loss: 0,
   superTieBreakAsGame: true,
+  walkoverEliminates: true,
   tiebreakers: [
     StandingsTiebreaker.wins,
     StandingsTiebreaker.scoreDifference,
