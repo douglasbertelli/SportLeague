@@ -246,7 +246,7 @@ class _GameCardState extends ConsumerState<GameCard> {
         ref,
         game: _game,
         teamId: widget.viewerTeamId,
-        scores: sets,
+        sets: sets,
       );
       if (mounted) setState(() => _loading = false);
       return;
@@ -606,9 +606,6 @@ class _GameCardState extends ConsumerState<GameCard> {
                             icon: sportIcon(modality.sport),
                             text: modality.label,
                           ),
-                        // Tênis: o formato da partida.
-                        if (matchFormatLabel(_game) case final format?)
-                          _Detail(icon: Icons.tune, text: format),
                       ],
                     ),
                     if (place != null) ...[
@@ -634,17 +631,7 @@ class _GameCardState extends ConsumerState<GameCard> {
                     if (_game.setScoresFor(viewer) case final sets?
                         when sets.isNotEmpty) ...[
                       const SizedBox(height: 12),
-                      PeriodScoreTags(
-                        scores: sets,
-                        modality: _game.modality,
-                        format: _game.matchFormat,
-                        tieBreaks: _game.tieBreaks,
-                      ),
-                    ],
-                    // Tênis: vitória ou derrota por W.O. ou desistência.
-                    if (_game.outcomeLabelFor(viewer) case final outcome?) ...[
-                      const SizedBox(height: 12),
-                      Text(outcome, style: mutedStyle),
+                      PeriodScoreTags(scores: sets, modality: _game.modality),
                     ],
                     if (statusLine != null) ...[
                       const SizedBox(height: 12),
@@ -1180,26 +1167,15 @@ class PeriodScoreTags extends StatelessWidget {
     super.key,
     required this.scores,
     required this.modality,
-    this.format,
-    this.tieBreaks,
   });
 
   final List<(int, int)> scores;
   final Modality? modality;
 
-  /// Tênis: o formato (diz qual é o super tie-break) e os tie-breaks.
-  final MatchFormat? format;
-  final List<int?>? tieBreaks;
-
-  /// "S1" (vôlei e tênis), "Super" (super tie-break), "Q1" (basquete), "Prorr." / "Prorr. 2"; no 3x3 (um
+  /// "S1" (vôlei), "Q1" (basquete), "Prorr." / "Prorr. 2"; no 3x3 (um
   /// período só), sem nome.
   String? _name(int number) {
-    final rules = rulesForModality(modality);
-    if (rules.games case final games?
-        when (format ?? games.defaultFormat).isSuperTieBreak(number)) {
-      return 'Super';
-    }
-    final quarters = rules.quarters;
+    final quarters = rulesForModality(modality).quarters;
     if (quarters == null) return 'S$number';
     final regular = quarters.regularFor(modality);
     if (number <= regular) return regular == 1 ? null : 'Q$number';
@@ -1236,9 +1212,7 @@ class PeriodScoreTags extends StatelessWidget {
                       fontWeight: FontWeight.w400,
                     ),
                   ),
-                TextSpan(
-                  text: setLabel((mine, theirs), tieBreakOf(tieBreaks, index)),
-                ),
+                TextSpan(text: '$mine-$theirs'),
               ],
             ),
             maxLines: 1,

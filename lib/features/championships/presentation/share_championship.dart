@@ -13,7 +13,6 @@ import '../../../core/widgets/confirm_dialog.dart';
 import '../../games/presentation/share_result.dart'
     show capturePng, shareImageProvider;
 import '../../invites/data/invite_repository.dart' show shareTextProvider;
-import '../../games/domain/game.dart' show ResultType;
 import '../../teams/presentation/team_logo.dart';
 import '../data/championship_repository.dart';
 import '../domain/championship.dart';
@@ -557,7 +556,7 @@ class _MiniTable extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    '${teams[row.teamId]?.name ?? ''}${row.eliminated ? ' (W.O.)' : ''}',
+                    teams[row.teamId]?.name ?? '',
                     style: cell,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -638,11 +637,6 @@ class _FinalLine extends StatelessWidget {
                     Text(
                       'pênaltis ${match.homePenalties} × '
                       '${match.awayPenalties}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  if (match.resultType != ResultType.normal)
-                    Text(
-                      match.resultType.label,
                       style: theme.textTheme.bodySmall,
                     ),
                 ],

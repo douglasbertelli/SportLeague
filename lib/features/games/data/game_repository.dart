@@ -54,11 +54,13 @@ class GameRepository {
   /// Vôlei: os sets lançados por quem marcou, na visão dele (time,
   /// adversário). O banco confere os sets e grava o placar em sets
   /// vencidos; lista vazia ou nula tira o placar.
-  /// Os tie-breaks (tênis) vão sempre junto: sobra de um placar antigo não
-  /// vale para os sets novos.
-  Future<void> setSets(String gameId, PeriodScores? scores) => _client
+  Future<void> setSets(String gameId, List<(int, int)>? sets) => _client
       .from('games')
-      .update(periodScoresToMap(scores, first: 'team', second: 'opponent'))
+      .update(
+        sets == null || sets.isEmpty
+            ? {'set_scores': null, 'team_score': null, 'opponent_score': null}
+            : {'set_scores': setScoresToJson(sets)},
+      )
       .eq('id', gameId);
 
   /// Relógio da partida, com a hora do servidor (só quem marcou).

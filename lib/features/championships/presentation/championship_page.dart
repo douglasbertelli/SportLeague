@@ -14,7 +14,6 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../games/domain/game.dart';
 import '../../games/presentation/sets_sheet.dart';
 import '../../games/presentation/game_card.dart'
     show formatGameDay, formatGameTime;
@@ -404,33 +403,25 @@ class _ChampionshipPageState extends ConsumerState<ChampionshipPage> {
     // Vôlei e basquete: o placar é por período (sets, quartos), com a
     // partida terminada e sem pênaltis.
     final rules = championship.rules;
-    PeriodScores? setScores;
+    List<(int, int)>? setScores;
     _ScoreResult? result;
     if (rules.hasPeriodScores) {
       setScores = await showSetsEditor(
         context,
         modality: championship.modality,
         bestOf: championship.bestOf,
-        format: championship.matchFormat,
         initial: match.setScores,
-        initialTieBreaks: match.tieBreaks,
-        initialOutcome: (type: match.resultType, firstWon: match.homeWon),
         firstName: teams[match.homeId]!.name,
         secondName: teams[match.awayId]!.name,
         requireComplete: true,
       );
       if (setScores == null) return;
       // Sets vencidos no vôlei; a soma dos quartos no basquete.
-      // No W.O. e na desistência, só importa aqui quem venceu.
-      final won = switch (setScores.outcome?.firstWon) {
-        final firstWon? => (a: firstWon ? 1 : 0, b: firstWon ? 0 : 1),
-        null => rules.periodsResult(
-          setScores.sets,
-          modality: championship.modality,
-          bestOf: championship.bestOf,
-          format: championship.matchFormat,
-        )!,
-      };
+      final won = rules.periodsResult(
+        setScores,
+        modality: championship.modality,
+        bestOf: championship.bestOf,
+      )!;
       result = (
         home: won.a,
         away: won.b,
@@ -901,7 +892,7 @@ class _StandingsTable extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${names[row.teamId] ?? ''}${row.eliminated ? ' (W.O.)' : ''}',
+                        names[row.teamId] ?? '',
                         style: cell,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1191,13 +1182,10 @@ class _MatchTile extends StatelessWidget {
     // quarto.
     final penalties = match.homePenalties != null
         ? ' (${match.homePenalties} x ${match.awayPenalties} pên.)'
-        : switch (setsText(
-            match.setScores,
-            match.tieBreaks,
-            match.resultType,
-          )) {
-            final sets? => ' ($sets)',
-            null => '',
+        : switch (match.setScores) {
+            final sets? when sets.isNotEmpty =>
+              ' (${[for (final (a, b) in sets) '$a-$b'].join(', ')})',
+            _ => '',
           };
 
     return Card(

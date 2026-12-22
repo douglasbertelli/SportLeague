@@ -46,13 +46,13 @@ void main() {
           child: MaterialApp(
             home: Builder(
               builder: (context) => TextButton(
-                onPressed: () async => result = (await showSetsSheet(
+                onPressed: () async => result = await showSetsSheet(
                   context,
                   game: g,
                   myTeam: 'Nós',
                   opponent: 'Rival',
                   requireComplete: complete,
-                ))?.sets,
+                ),
                 child: const Text('abrir'),
               ),
             ),
