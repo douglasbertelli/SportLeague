@@ -171,6 +171,18 @@ aparece para o usuário.
   campeonatos. Contagem da FPT para o tênis.
 - Feito para servir aos outros esportes depois (no basquete, o W.O. vale 0).
 
+> **Como ficou:** a migration `walkover_retirement` cria `result_type`
+> (`normal`, `walkover`, `retirement`), `winner_side` (`team`/`opponent` em
+> `games`, `home`/`away` em `championship_matches`) e `counted_sets`.
+> `set_scores` guarda só o que foi jogado; `counted_sets`, calculado pelo
+> banco, é o que conta na classificação. No W.O., 6/3 em cada set; no set
+> curto, que a FPT não define, 4/2. Na desistência, o vencedor leva os games
+> que faltavam. No **grupo**, quem perde por W.O. fica por último e não se
+> classifica entre os melhores colocados; nos pontos corridos, não elimina. Os
+> outros esportes recusam W.O. no banco, e as telas deles não mandam as colunas
+> novas. **Ordem:** aplicar a migration antes do site. Na Etapa 6,
+> `team_profile_stats` precisa usar `counted_sets`.
+
 ### Etapa 5 — Campeonato do tênis (app e site)
 
 - Formato da partida no cadastro do campeonato, classificação da FPT e

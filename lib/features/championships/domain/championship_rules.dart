@@ -401,6 +401,9 @@ class StandingRow {
   int pointsFor = 0;
   int pointsAgainst = 0;
 
+  /// Perdeu por W.O. no grupo (tênis): fica por último e não se classifica.
+  bool eliminated = false;
+
   int get points => rules.pointsFor(
     wins: wins,
     draws: draws,
@@ -427,13 +430,23 @@ List<StandingRow> standings(
       if (match.hasScore && match.hasTeams) match,
   ];
   final rows = _tally(ids, played, rules);
-  return _rank(
-    rows.values.toList(),
+  if (rules.walkoverEliminates) {
+    for (final match in played) {
+      if (match.stage != MatchStage.group) continue;
+      rows[match.walkoverLoserId]?.eliminated = true;
+    }
+  }
+  List<StandingRow> rank(bool eliminated) => _rank(
+    [
+      for (final row in rows.values)
+        if (row.eliminated == eliminated) row,
+    ],
     rules.tiebreakers,
     played: played,
     rules: rules,
     names: names,
   );
+  return [...rank(false), ...rank(true)];
 }
 
 /// Linhas dos [ids] somando os jogos [played] entre eles (os outros jogos
@@ -458,7 +471,8 @@ Map<String, StandingRow> _tally(
       ..goalsFor += a
       ..goalsAgainst += h;
     // Pontos (vôlei) ou games (tênis) dentro dos sets; sem sets, 0.
-    for (final set in match.setScores ?? const <(int, int)>[]) {
+    for (final set
+        in match.countedSets ?? match.setScores ?? const <(int, int)>[]) {
       final (setHome, setAway) = rules.setCount(set);
       home
         ..pointsFor += setHome
@@ -596,7 +610,8 @@ List<StandingRow> bestAtPosition(
 ) {
   final rows = [
     for (final group in byGroup)
-      if (group.length > position) group[position],
+      if (group.length > position && !group[position].eliminated)
+        group[position],
   ];
   // Ordenação estável: no empate, vale a ordem dos grupos.
   return [

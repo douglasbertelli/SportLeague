@@ -104,6 +104,8 @@ class Game {
     this.matchFormat,
     this.noAd = false,
     this.tieBreaks,
+    this.resultType = ResultType.normal,
+    this.hostWon,
     this.clock,
     this.championship,
   });
@@ -151,6 +153,11 @@ class Game {
       matchFormat: MatchFormat.tryFromKey(map['match_format'] as String?),
       noAd: map['no_ad'] as bool? ?? false,
       tieBreaks: parseTieBreaks(map['tie_breaks']),
+      resultType: ResultType.fromKey(map['result_type'] as String?),
+      hostWon: switch (map['winner_side']) {
+        final String side => side == 'team',
+        _ => null,
+      },
       clock: MatchClock.fromMap(map),
       championship: GameChampionship.fromMap(map['championship_match']),
     );
@@ -225,6 +232,12 @@ class Game {
   /// Tênis: um item por set, com os pontos de quem perdeu o tie-break; nulo
   /// no set sem tie-break ou sem os pontos lançados.
   final List<int?>? tieBreaks;
+
+  /// Tênis: se terminou jogando, por W.O. ou por desistência.
+  final ResultType resultType;
+
+  /// No W.O. e na desistência, se quem marcou o jogo venceu.
+  final bool? hostWon;
 
   /// Relógio da partida; nulo enquanto não foi iniciado. Controlado só pelas
   /// ações do relógio (não é enviado pelo formulário).
@@ -307,16 +320,19 @@ class Game {
         : [for (final (a, b) in sets) (b, a)];
   }
 
-  /// "25-20, 23-25, 25-18" (no tênis, "7-6(5), 6-3") do ponto de vista de
-  /// [viewerTeamId]; nulo sem sets.
+  /// "Vitória por W.O." ou "Derrota por desistência" do ponto de vista de
+  /// [viewerTeamId]; nulo na partida que terminou jogando.
+  String? outcomeLabelFor(String viewerTeamId) {
+    if (resultType == ResultType.normal || hostWon == null) return null;
+    final won = hostWon == isHostedBy(viewerTeamId);
+    return '${won ? 'Vitória' : 'Derrota'} por ${resultType.label}';
+  }
+
+  /// "25-20, 23-25, 25-18" (no tênis, "7-6(5), 6-3", "W.O." ou
+  /// "6-3, 2-1, desistência") do ponto de vista de [viewerTeamId]; nulo sem
+  /// sets.
   String? setsLabelFor(String viewerTeamId) =>
-      switch (setScoresFor(viewerTeamId)) {
-        final sets? when sets.isNotEmpty => [
-          for (final (index, set) in sets.indexed)
-            setLabel(set, tieBreakOf(tieBreaks, index)),
-        ].join(', '),
-        _ => null,
-      };
+      setsText(setScoresFor(viewerTeamId), tieBreaks, resultType);
 
   /// "Vitória 3 x 1", "Empate 2 x 2" ou "Derrota 0 x 1" do ponto de vista de
   /// [viewerTeamId]; nulo sem placar.
@@ -411,9 +427,76 @@ List<(int, int)>? parseSetScores(Object? value) {
   return sets;
 }
 
+/// Como a partida terminou. Por enquanto, W.O. e desistência só no tênis.
+enum ResultType {
+  normal('normal', 'jogo'),
+  walkover('walkover', 'W.O.'),
+  retirement('retirement', 'desistência');
+
+  const ResultType(this.key, this.label);
+
+  /// Valor no banco.
+  final String key;
+  final String label;
+
+  static ResultType fromKey(String? key) =>
+      values.where((type) => type.key == key).firstOrNull ?? normal;
+}
+
+/// Como terminou e, no W.O. e na desistência, se o primeiro lado venceu.
+typedef MatchOutcome = ({ResultType type, bool? firstWon});
+
 /// Placar por período digitado no editor: os sets (ou quartos) e, no tênis, os
-/// pontos dos tie-breaks (ver [Game.tieBreaks]).
-typedef PeriodScores = ({List<(int, int)> sets, List<int?>? tieBreaks});
+/// pontos dos tie-breaks (ver [Game.tieBreaks]) e como terminou.
+typedef PeriodScores = ({
+  List<(int, int)> sets,
+  List<int?>? tieBreaks,
+  MatchOutcome? outcome,
+});
+
+/// Colunas do placar por período para gravar. [first] e [second] são os nomes
+/// dos lados no banco (`team` e `opponent`, ou `home` e `away`). Sem
+/// [outcome] (vôlei e basquete), as colunas do W.O. não vão.
+Map<String, dynamic> periodScoresToMap(
+  PeriodScores? scores, {
+  required String first,
+  required String second,
+}) {
+  final sets = scores?.sets ?? const [];
+  final outcome = scores?.outcome;
+  final normal = outcome == null || outcome.type == ResultType.normal;
+  return {
+    'set_scores': sets.isEmpty ? null : setScoresToJson(sets),
+    'tie_breaks': sets.isEmpty ? null : scores?.tieBreaks,
+    // Sem sets e sem W.O. ou desistência: apaga o placar.
+    if (sets.isEmpty && normal) ...{
+      '${first}_score': null,
+      '${second}_score': null,
+    },
+    if (outcome != null) ...{
+      'result_type': outcome.type.key,
+      'winner_side': normal
+          ? null
+          : outcome.firstWon!
+          ? first
+          : second,
+    },
+  };
+}
+
+/// "7-6(5), 6-3", "W.O." ou "6-3, 2-1, desistência"; nulo sem nada disso.
+String? setsText(
+  List<(int, int)>? sets,
+  List<int?>? tieBreaks,
+  ResultType type,
+) {
+  final parts = [
+    for (final (index, set) in (sets ?? const <(int, int)>[]).indexed)
+      setLabel(set, tieBreakOf(tieBreaks, index)),
+    if (type != ResultType.normal) type.label,
+  ];
+  return parts.isEmpty ? null : parts.join(', ');
+}
 
 /// Tie-breaks do banco (`[5, null]`); nulo sem tie-breaks ou com formato
 /// inesperado.

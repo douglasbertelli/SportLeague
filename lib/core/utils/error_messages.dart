@@ -99,6 +99,12 @@ String friendlyErrorMessage(Object error) {
       return 'Confira o placar dos sets: ele não vale no formato desta '
           'partida.';
     }
+    if (error.message.contains('result_winner_required')) {
+      return 'Escolha quem venceu.';
+    }
+    if (error.message.contains('result_type_not_for_sport')) {
+      return 'W.O. e desistência, por enquanto, são só do tênis.';
+    }
     if (error.message.contains('games_not_for_sport')) {
       return 'Formato de partida e tie-break são só do tênis.';
     }

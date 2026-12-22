@@ -414,18 +414,23 @@ class _ChampionshipPageState extends ConsumerState<ChampionshipPage> {
         format: championship.matchFormat,
         initial: match.setScores,
         initialTieBreaks: match.tieBreaks,
+        initialOutcome: (type: match.resultType, firstWon: match.homeWon),
         firstName: teams[match.homeId]!.name,
         secondName: teams[match.awayId]!.name,
         requireComplete: true,
       );
       if (setScores == null) return;
       // Sets vencidos no vôlei; a soma dos quartos no basquete.
-      final won = rules.periodsResult(
-        setScores.sets,
-        modality: championship.modality,
-        bestOf: championship.bestOf,
-        format: championship.matchFormat,
-      )!;
+      // No W.O. e na desistência, só importa aqui quem venceu.
+      final won = switch (setScores.outcome?.firstWon) {
+        final firstWon? => (a: firstWon ? 1 : 0, b: firstWon ? 0 : 1),
+        null => rules.periodsResult(
+          setScores.sets,
+          modality: championship.modality,
+          bestOf: championship.bestOf,
+          format: championship.matchFormat,
+        )!,
+      };
       result = (
         home: won.a,
         away: won.b,
@@ -447,11 +452,7 @@ class _ChampionshipPageState extends ConsumerState<ChampionshipPage> {
     final sets = setScores;
     await _run(() async {
       if (sets != null) {
-        await _repository.setSets(
-          match.id,
-          sets.sets,
-          tieBreaks: sets.tieBreaks,
-        );
+        await _repository.setSets(match.id, sets);
       } else {
         await _repository.setScore(
           match.id,
@@ -900,7 +901,7 @@ class _StandingsTable extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        names[row.teamId] ?? '',
+                        '${names[row.teamId] ?? ''}${row.eliminated ? ' (W.O.)' : ''}',
                         style: cell,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1190,10 +1191,13 @@ class _MatchTile extends StatelessWidget {
     // quarto.
     final penalties = match.homePenalties != null
         ? ' (${match.homePenalties} x ${match.awayPenalties} pên.)'
-        : switch (match.setScores) {
-            final sets? when sets.isNotEmpty =>
-              ' (${[for (final (i, set) in sets.indexed) setLabel(set, tieBreakOf(match.tieBreaks, i))].join(', ')})',
-            _ => '',
+        : switch (setsText(
+            match.setScores,
+            match.tieBreaks,
+            match.resultType,
+          )) {
+            final sets? => ' ($sets)',
+            null => '',
           };
 
     return Card(
