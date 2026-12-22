@@ -91,6 +91,7 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage> {
               NavigationDestination(
                 icon: Icon(switch (sport) {
                   Sport.volleyball => Icons.sports_volleyball_outlined,
+                  Sport.tennis => Icons.sports_tennis_outlined,
                   _ => Icons.sports_basketball_outlined,
                 }),
                 selectedIcon: Icon(sportIcon(sport)),

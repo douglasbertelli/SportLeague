@@ -8,6 +8,7 @@ IconData sportIcon(Sport sport) => switch (sport) {
   Sport.football => Icons.sports_soccer,
   Sport.volleyball => Icons.sports_volleyball,
   Sport.basketball => Icons.sports_basketball,
+  Sport.tennis => Icons.sports_tennis,
 };
 
 /// Escolha do esporte em cards lado a lado (ícone e nome). Embaixo dela, a

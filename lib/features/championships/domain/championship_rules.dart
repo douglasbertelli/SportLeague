@@ -397,7 +397,7 @@ class StandingRow {
   int closeWins = 0;
   int closeLosses = 0;
 
-  /// Pontos dentro dos sets (vôlei; 0 no futebol).
+  /// Pontos (vôlei) ou games (tênis) dentro dos sets; 0 no futebol.
   int pointsFor = 0;
   int pointsAgainst = 0;
 
@@ -457,13 +457,16 @@ Map<String, StandingRow> _tally(
       ..played += 1
       ..goalsFor += a
       ..goalsAgainst += h;
-    // Vôlei: pontos dentro dos sets (sem sets, 0).
-    home
-      ..pointsFor += match.homeSetPoints
-      ..pointsAgainst += match.awaySetPoints;
-    away
-      ..pointsFor += match.awaySetPoints
-      ..pointsAgainst += match.homeSetPoints;
+    // Pontos (vôlei) ou games (tênis) dentro dos sets; sem sets, 0.
+    for (final set in match.setScores ?? const <(int, int)>[]) {
+      final (setHome, setAway) = rules.setCount(set);
+      home
+        ..pointsFor += setHome
+        ..pointsAgainst += setAway;
+      away
+        ..pointsFor += setAway
+        ..pointsAgainst += setHome;
+    }
     // Apertado: vencido por um só (no vôlei, no tie-break: 3x2 ou 2x1). No
     // futebol e no basquete conta igual às outras (closeWin = win, closeLoss
     // = loss).
@@ -508,10 +511,15 @@ List<StandingRow> _rank(
   }
   final criterion = criteria.first;
   final rest = criteria.sublist(1);
+  // Confronto direto só entre dois: com mais empatados, não vale.
+  if (criterion == StandingsTiebreaker.headToHeadPair && rows.length != 2) {
+    return _rank(rows, rest, played: played, rules: rules, names: names);
+  }
   // Confronto direto: a classificação só dos jogos entre os empatados, pela
   // pontuação, pelo saldo e pelo placar marcado neles.
   final List<int> Function(StandingRow) key;
-  if (criterion == StandingsTiebreaker.headToHead) {
+  if (criterion == StandingsTiebreaker.headToHead ||
+      criterion == StandingsTiebreaker.headToHeadPair) {
     final mini = _tally([for (final row in rows) row.teamId], played, rules);
     key = (row) {
       final m = mini[row.teamId]!;
@@ -561,6 +569,7 @@ int _measure(StandingRow row, StandingsTiebreaker tiebreaker) =>
       StandingsTiebreaker.pointDifference => row.pointDifference,
       // Resolvido em [_rank], com os jogos entre os empatados.
       StandingsTiebreaker.headToHead => 0,
+      StandingsTiebreaker.headToHeadPair => 0,
     };
 
 /// Compara times de grupos diferentes (os de tamanhos diferentes também):
