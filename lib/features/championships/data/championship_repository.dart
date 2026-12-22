@@ -173,9 +173,13 @@ class ChampionshipRepository {
 
   /// Vôlei: os sets do jogo (mandante, visitante). O banco confere e grava o
   /// placar em sets vencidos; lista vazia ou nula apaga o placar.
-  Future<void> setSets(String matchId, PeriodScores? scores) => _client
+  Future<void> setSets(String matchId, List<(int, int)>? sets) => _client
       .from('championship_matches')
-      .update(periodScoresToMap(scores, first: 'home', second: 'away'))
+      .update(
+        sets == null || sets.isEmpty
+            ? {'set_scores': null, 'home_score': null, 'away_score': null}
+            : {'set_scores': setScoresToJson(sets)},
+      )
       .eq('id', matchId);
 
   /// Põe (ou tira, com nulo) um time num lado do jogo do mata-mata.

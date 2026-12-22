@@ -54,17 +54,6 @@ class _GameFormPageState extends ConsumerState<GameFormPage> {
         null => null,
       };
 
-  /// Tênis: o formato da partida e se é sem vantagem (no-ad).
-  late MatchFormat? _format = widget.game?.matchFormat;
-  late bool _noAd = widget.game?.noAd ?? false;
-
-  /// Formato para a [modality]; nulo fora do tênis.
-  MatchFormat? _effectiveFormat(Modality? modality) =>
-      switch (rulesForModality(modality).games) {
-        final games? => _format ?? games.defaultFormat,
-        null => null,
-      };
-
   /// Mando do time que marca; mandante por padrão.
   late bool _hostIsHome = widget.game?.hostIsHome ?? true;
   late Opponent? _opponent = switch (widget.game) {
@@ -270,8 +259,6 @@ class _GameFormPageState extends ConsumerState<GameFormPage> {
       modality: modality,
       hostIsHome: hostIsHome,
       bestOf: _effectiveBestOf(modality),
-      matchFormat: _effectiveFormat(modality),
-      noAd: _effectiveFormat(modality) != null && _noAd,
       scheduledAt: scheduledAt,
       venueId: venue.id,
       // O texto antigo do local dá lugar ao local cadastrado.
@@ -426,37 +413,6 @@ class _GameFormPageState extends ConsumerState<GameFormPage> {
                 onSelectionChanged: _loading
                     ? null
                     : (selection) => setState(() => _bestOf = selection.first),
-              ),
-            ],
-            // Tênis: formato da partida e no-ad.
-            if (rulesForModality(modality).games case final games?) ...[
-              const SizedBox(height: 16),
-              DropdownButtonFormField<MatchFormat>(
-                initialValue: _effectiveFormat(modality),
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: 'Formato da partida',
-                  helperText: _effectiveFormat(modality)?.description,
-                  helperMaxLines: 2,
-                ),
-                items: [
-                  for (final format in games.formats)
-                    DropdownMenuItem(value: format, child: Text(format.label)),
-                ],
-                onChanged: _loading
-                    ? null
-                    : (format) => setState(() => _format = format),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Sem vantagem (no-ad)'),
-                subtitle: const Text(
-                  'No 40 iguais, o próximo ponto decide o game',
-                ),
-                value: _noAd,
-                onChanged: _loading
-                    ? null
-                    : (value) => setState(() => _noAd = value),
               ),
             ],
             const SizedBox(height: 16),

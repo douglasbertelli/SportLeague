@@ -80,7 +80,7 @@ String friendlyErrorMessage(Object error) {
       return 'Lance o placar de cada set (ou quarto, no basquete).';
     }
     if (error.message.contains('sets_no_penalties')) {
-      return 'Esse esporte não tem pênaltis.';
+      return 'O vôlei e o basquete não têm pênaltis.';
     }
     if (error.message.contains('sets_not_for_sport') ||
         error.message.contains('sets_not_for_modality')) {
@@ -93,20 +93,6 @@ String friendlyErrorMessage(Object error) {
     }
     if (error.message.contains('quarters_not_for_modality')) {
       return 'Essa modalidade não tem placar por quarto.';
-    }
-    // Placar do tênis (tennis_result, apply_game_sets, apply_match_sets).
-    if (error.message.contains('games_invalid')) {
-      return 'Confira o placar dos sets: ele não vale no formato desta '
-          'partida.';
-    }
-    if (error.message.contains('result_winner_required')) {
-      return 'Escolha quem venceu.';
-    }
-    if (error.message.contains('result_type_not_for_sport')) {
-      return 'W.O. e desistência, por enquanto, são só do tênis.';
-    }
-    if (error.message.contains('games_not_for_sport')) {
-      return 'Formato de partida e tie-break são só do tênis.';
     }
     if (error.message.contains('stat_unknown') ||
         error.message.contains('stat_invalid')) {

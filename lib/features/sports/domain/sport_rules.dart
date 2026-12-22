@@ -6,8 +6,8 @@ import '../../teams/domain/team.dart';
 
 /// Regras de um esporte: tudo o que muda de um esporte para outro (tempos,
 /// titulares, súmula, classificação…) fica aqui, e não espalhado pelas
-/// telas: futebol ([footballRules]), vôlei ([volleyballRules]), basquete
-/// ([basketballRules]) e tênis ([tennisRules]); ver
+/// telas: futebol ([footballRules]), vôlei ([volleyballRules]) e basquete
+/// ([basketballRules]); ver
 /// `docs/multiesporte-fase1.md`.
 class SportRules {
   const SportRules({
@@ -31,7 +31,6 @@ class SportRules {
     required this.usesDominantFoot,
     this.sets,
     this.quarters,
-    this.games,
     this.positionsByModality = const {},
   });
 
@@ -96,9 +95,6 @@ class SportRules {
   /// Placar por quarto, somado (basquete); nulo nos outros esportes.
   final QuarterRules? quarters;
 
-  /// Placar em sets contados em games (tênis); nulo nos outros esportes.
-  final GameSetRules? games;
-
   /// Posições de uma modalidade, quando diferem das do esporte (na praia não
   /// há levantador nem líbero).
   final Map<Modality, List<String>> positionsByModality;
@@ -110,16 +106,15 @@ class SportRules {
   /// Modalidades do esporte, na ordem do enum.
   List<Modality> get modalities => Modality.of(sport);
 
-  /// Se o placar é lançado por período (sets do vôlei e do tênis, quartos
-  /// do basquete), e não gol a gol.
-  bool get hasPeriodScores => sets != null || quarters != null || games != null;
+  /// Se o placar é lançado por período (sets do vôlei, quartos do
+  /// basquete), e não gol a gol.
+  bool get hasPeriodScores => sets != null || quarters != null;
 
   /// Sigla do saldo na classificação: SG (gols), SS (sets) ou SC (cestas).
   String get differenceLabel => switch (sport) {
     Sport.football => 'SG',
     Sport.volleyball => 'SS',
     Sport.basketball => 'SC',
-    Sport.tennis => 'SS',
   };
 
   /// Descrição do mata-mata: como o empate se resolve no esporte.
@@ -131,19 +126,14 @@ class SportRules {
     KnockoutTiebreak.none => 'Jogos eliminatórios até a final',
   };
 
-  /// Placar final da partida a partir dos [periods] (sets vencidos no vôlei e
-  /// no tênis, a soma dos quartos no basquete); nulo se a partida não terminou
-  /// ou se o esporte não tem placar por período. [bestOf]: só no vôlei;
-  /// [format]: só no tênis.
+  /// Placar final da partida a partir dos [periods] (sets vencidos no vôlei,
+  /// a soma dos quartos no basquete); nulo se a partida não terminou ou se o
+  /// esporte não tem placar por período. [bestOf]: só no vôlei.
   ({int a, int b})? periodsResult(
     List<(int, int)> periods, {
     required Modality? modality,
     int? bestOf,
-    MatchFormat? format,
   }) {
-    if (games case final games?) {
-      return games.matchResult(periods, format: format ?? games.defaultFormat);
-    }
     if (quarters case final quarters?) {
       return quarters.matchResult(periods, modality: modality);
     }
@@ -315,16 +305,12 @@ enum StandingsTiebreaker {
   /// Placar marcado: gols no futebol, sets no vôlei.
   scoreFor,
 
-  /// Saldo dentro dos sets: pontos no vôlei, games no tênis.
+  /// Saldo de pontos dentro dos sets (vôlei).
   pointDifference,
 
   /// Confronto direto (basquete): só os jogos entre os times empatados até
   /// aqui, pela pontuação, pelo saldo e pelo placar marcado neles.
   headToHead,
-
-  /// Confronto direto só quando os empatados são dois (tênis); com três ou
-  /// mais, passa para o próximo critério.
-  headToHeadPair,
 }
 
 /// Pontuação e desempate da classificação.
@@ -335,8 +321,6 @@ class StandingsRules {
     required this.loss,
     int? closeWin,
     int? closeLoss,
-    this.superTieBreakAsGame = false,
-    this.walkoverEliminates = false,
     required this.tiebreakers,
   }) : closeWin = closeWin ?? win,
        closeLoss = closeLoss ?? loss;
@@ -349,21 +333,6 @@ class StandingsRules {
   /// 2x1). Sem valor, valem como as outras.
   final int closeWin;
   final int closeLoss;
-
-  /// Tênis: o super tie-break conta como um game no saldo de games (10x8 vira
-  /// 1x0).
-  final bool superTieBreakAsGame;
-
-  /// Se quem perde por W.O. no grupo está eliminado (tênis, FPT).
-  final bool walkoverEliminates;
-
-  /// Quanto o [set] soma no saldo dentro dos sets, de cada lado.
-  (int, int) setCount((int, int) set) {
-    if (!superTieBreakAsGame || !GameSetRules.isSuperTieBreakScore(set)) {
-      return set;
-    }
-    return set.$1 > set.$2 ? (1, 0) : (0, 1);
-  }
 
   /// Depois deles, vale o nome do time.
   final List<StandingsTiebreaker> tiebreakers;
@@ -546,244 +515,6 @@ class QuarterRules {
         periods.length >= regularFor(modality) &&
         result.a == result.b;
   }
-}
-
-/// Formato da partida de tênis (regras da ITF e os alternativos do apêndice
-/// VI): quantos sets, até quantos games e se o set decisivo é um super
-/// tie-break.
-enum MatchFormat {
-  superTieBreak(
-    'super_tiebreak',
-    'Super tie-break',
-    'Melhor de 3, com super tie-break até 10 no lugar do 3º set',
-    bestOf: 3,
-    gamesPerSet: 6,
-    decidedBySuperTieBreak: true,
-  ),
-  fullSets(
-    'full_sets',
-    '3 sets',
-    'Melhor de 3 sets completos, até 6 games',
-    bestOf: 3,
-    gamesPerSet: 6,
-  ),
-  shortSets(
-    'short_sets',
-    'Sets curtos',
-    'Melhor de 3 sets até 4 games, com super tie-break no lugar do 3º',
-    bestOf: 3,
-    gamesPerSet: 4,
-    decidedBySuperTieBreak: true,
-  ),
-  singleSet(
-    'single_set',
-    'Set único',
-    'Um set só, até 6 games',
-    bestOf: 1,
-    gamesPerSet: 6,
-  ),
-  bestOfFive(
-    'best_of_five',
-    '5 sets',
-    'Melhor de 5 sets completos, até 6 games',
-    bestOf: 5,
-    gamesPerSet: 6,
-  );
-
-  const MatchFormat(
-    this.key,
-    this.label,
-    this.description, {
-    required this.bestOf,
-    required this.gamesPerSet,
-    this.decidedBySuperTieBreak = false,
-  });
-
-  /// Valor no banco.
-  final String key;
-  final String label;
-  final String description;
-
-  final int bestOf;
-
-  /// Games para fechar o set (com 2 de diferença; empatado, tie-break).
-  final int gamesPerSet;
-
-  /// Se o set decisivo dá lugar a um super tie-break.
-  final bool decidedBySuperTieBreak;
-
-  /// Sets para vencer a partida.
-  int get setsToWin => bestOf ~/ 2 + 1;
-
-  /// Se o set [number] (1, 2…) é o super tie-break.
-  bool isSuperTieBreak(int number) =>
-      decidedBySuperTieBreak && number == bestOf;
-
-  /// Nulo para um formato que esta versão do app não conhece.
-  static MatchFormat? tryFromKey(String? key) =>
-      values.where((format) => format.key == key).firstOrNull;
-}
-
-/// Placar do tênis: sets contados em games, no [MatchFormat] da partida. O
-/// placar do jogo é o de sets vencidos; o super tie-break vale um set.
-class GameSetRules {
-  const GameSetRules({required this.formats, required this.defaultFormat});
-
-  /// Formatos que quem marca o jogo pode escolher, na ordem das telas.
-  final List<MatchFormat> formats;
-  final MatchFormat defaultFormat;
-
-  /// Pontos do tie-break e do super tie-break, com [minLead] de diferença.
-  static const tieBreakPoints = 7;
-  static const superTieBreakPoints = 10;
-  static const minLead = 2;
-
-  /// "1º set" ou "Super tie-break".
-  String nameFor(MatchFormat format, int number) =>
-      format.isSuperTieBreak(number) ? 'Super tie-break' : '$numberº set';
-
-  /// Se o placar só pode ser de um super tie-break: um set em games nunca
-  /// chega a 10.
-  static bool isSuperTieBreakScore((int, int) set) =>
-      set.$1 >= superTieBreakPoints || set.$2 >= superTieBreakPoints;
-
-  /// Se o set [a] x [b], até [games], terminou valendo: 6x0 a 6x4, 7x5 ou
-  /// 7x6 (no curto, 4x0 a 4x2, 5x3 ou 5x4).
-  bool isFinishedSet(int a, int b, int games) {
-    final (high, low) = a > b ? (a, b) : (b, a);
-    if (low < 0) return false;
-    if (high == games) return high - low >= minLead;
-    return high == games + 1 && (low == games - 1 || low == games);
-  }
-
-  /// Se o set foi decidido no tie-break (7x6; no curto, 5x4).
-  bool wentToTieBreak(int a, int b, int games) =>
-      (a == games + 1 && b == games) || (b == games + 1 && a == games);
-
-  /// Se o tie-break [a] x [b] até [target] terminou: 2 de diferença e, acima
-  /// do [target], só a diferença exata (12x10, não 13x10).
-  bool isFinishedTieBreak(int a, int b, int target) {
-    final (high, low) = a > b ? (a, b) : (b, a);
-    if (low < 0 || high < target || high - low < minLead) return false;
-    return high == target || high - low == minLead;
-  }
-
-  /// Os tie-breaks para gravar com os [sets]: só ficam os pontos ([typed]) dos
-  /// sets decididos no tie-break; nulo se não sobra nenhum.
-  List<int?>? tieBreaksFor(
-    List<(int, int)> sets,
-    List<int?> typed, {
-    required MatchFormat format,
-  }) {
-    final points = [
-      for (final (index, (a, b)) in sets.indexed)
-        !format.isSuperTieBreak(index + 1) &&
-                wentToTieBreak(a, b, format.gamesPerSet)
-            ? typed[index]
-            : null,
-    ];
-    return points.any((value) => value != null) ? points : null;
-  }
-
-  /// O que impede salvar os [sets], para mostrar a quem lança; nulo se valem.
-  /// Com [requireComplete], a partida precisa ter vencedor.
-  String? problem(
-    List<(int, int)> sets, {
-    required MatchFormat format,
-    required bool requireComplete,
-  }) {
-    for (var count = 1; count <= sets.length; count++) {
-      if (progress(sets.sublist(0, count), format: format) != null) continue;
-      if (count > 1 &&
-          isOver(
-            progress(sets.sublist(0, count - 1), format: format)!,
-            format,
-          )) {
-        return 'Tem set a mais: a partida já tinha vencedor antes do '
-            '${nameFor(format, count).toLowerCase()}.';
-      }
-      if (format.isSuperTieBreak(count)) {
-        return 'O super tie-break vai até $superTieBreakPoints pontos, com '
-            '$minLead de diferença.';
-      }
-      final games = format.gamesPerSet;
-      return '${nameFor(format, count)}: vence quem fizer $games games com '
-          '$minLead de diferença, ou ${games + 1}x${games - 1}, ou '
-          '${games + 1}x$games no tie-break.';
-    }
-    if (requireComplete && matchResult(sets, format: format) == null) {
-      final wins = format.setsToWin;
-      return 'A partida ainda não terminou: alguém precisa vencer '
-          '$wins ${wins == 1 ? 'set' : 'sets'}.';
-    }
-    return null;
-  }
-
-  /// O que impede salvar os [sets] de quem desistiu; nulo se valem. O último
-  /// set pode ter parado no meio, mas a partida não pode ter vencedor.
-  String? retirementProblem(
-    List<(int, int)> sets, {
-    required MatchFormat format,
-  }) {
-    if (sets.isEmpty) return null;
-    if (matchResult(sets, format: format) != null) {
-      return 'A partida terminou jogando: escolha "Normal".';
-    }
-    if (progress(sets, format: format) != null) return null;
-    final before = problem(
-      sets.sublist(0, sets.length - 1),
-      format: format,
-      requireComplete: false,
-    );
-    if (before != null) return before;
-    final (a, b) = sets.last;
-    final (high, low) = a > b ? (a, b) : (b, a);
-    final stopped = format.isSuperTieBreak(sets.length)
-        ? high < superTieBreakPoints || high - low < minLead
-        : high < format.gamesPerSet ||
-              (high == format.gamesPerSet && high - low < minLead);
-    final over =
-        sets.length > format.bestOf ||
-        matchResult(sets.sublist(0, sets.length - 1), format: format) != null;
-    return stopped && !over
-        ? null
-        : problem(sets, format: format, requireComplete: false);
-  }
-
-  /// Sets vencidos até agora (a partida em andamento). Nulo se algum set não
-  /// terminou ou se há set depois de alguém já ter vencido.
-  ({int a, int b})? progress(
-    List<(int, int)> sets, {
-    required MatchFormat format,
-  }) {
-    var (wonA, wonB) = (0, 0);
-    for (final (index, (a, b)) in sets.indexed) {
-      if (isOver((a: wonA, b: wonB), format)) return null;
-      final finished = format.isSuperTieBreak(index + 1)
-          ? isFinishedTieBreak(a, b, superTieBreakPoints)
-          : isFinishedSet(a, b, format.gamesPerSet);
-      if (!finished) return null;
-      if (a > b) {
-        wonA++;
-      } else {
-        wonB++;
-      }
-    }
-    return (a: wonA, b: wonB);
-  }
-
-  /// Como [progress], mas só para a partida terminada.
-  ({int a, int b})? matchResult(
-    List<(int, int)> sets, {
-    required MatchFormat format,
-  }) {
-    final result = progress(sets, format: format);
-    return result != null && isOver(result, format) ? result : null;
-  }
-
-  /// Se a partida em [result] já tem vencedor.
-  bool isOver(({int a, int b}) result, MatchFormat format) =>
-      result.a == format.setsToWin || result.b == format.setsToWin;
 }
 
 /// Classificação do futebol: 3 por vitória, 1 por empate; desempate por
@@ -1061,95 +792,6 @@ const basketballRules = SportRules(
   ),
 );
 
-/// Classificação do tênis (Federação Paulista): vitórias, saldo de sets, saldo
-/// de games e confronto direto, só com dois empatados. A vitória vale 1 ponto,
-/// para os pontos seguirem o número de vitórias.
-const tennisStandings = StandingsRules(
-  win: 1,
-  draw: 0,
-  loss: 0,
-  superTieBreakAsGame: true,
-  walkoverEliminates: true,
-  tiebreakers: [
-    StandingsTiebreaker.wins,
-    StandingsTiebreaker.scoreDifference,
-    StandingsTiebreaker.pointDifference,
-    StandingsTiebreaker.headToHeadPair,
-  ],
-);
-
-/// Tênis (Fase 4, docs/multiesporte-fase4-tenis.md). Ainda não liberado.
-const tennisRules = SportRules(
-  sport: Sport.tennis,
-  positions: ['Fundo de quadra', 'Saque e voleio', 'Completo'],
-  positionsByModality: {
-    Modality.tennisDoubles: ['Lado direito', 'Lado esquerdo'],
-  },
-  periods: PeriodRules(
-    names: ['1º set', '2º set', '3º set', '4º set', '5º set'],
-    intervalName: 'Intervalo',
-    hasAddedTime: false,
-  ),
-  // Sem relógio: o placar ao vivo é por set.
-  periodMinutes: {},
-  fallbackPeriodMinutes: 0,
-  starters: {Modality.tennisSingles: 1, Modality.tennisDoubles: 2},
-  fallbackStarters: 1,
-  hasClock: false,
-  allowsDraw: false,
-  knockoutTiebreak: KnockoutTiebreak.none,
-  scoreUnit: ScoreUnit('set', 'sets'),
-  // Nenhuma estatística soma no placar do tênis; o ace é o destaque.
-  scoringStatKey: 'aces',
-  stats: [
-    StatDef(
-      key: 'aces',
-      label: 'Aces',
-      shortLabel: 'Aces',
-      totalsLabel: 'Aces',
-      unit: ScoreUnit('ace', 'aces'),
-      max: 99,
-      emphasis: StatEmphasis.primary,
-    ),
-    StatDef(
-      key: 'winners',
-      label: 'Winners',
-      shortLabel: 'Winners',
-      totalsLabel: 'Winners',
-      totalsTooltip: 'Bolas vencedoras',
-      unit: ScoreUnit('winner', 'winners'),
-      max: 199,
-    ),
-    StatDef(
-      key: 'double_faults',
-      label: 'Duplas faltas',
-      shortLabel: 'D. faltas',
-      totalsLabel: 'D. faltas',
-      totalsTooltip: 'Duplas faltas',
-      unit: ScoreUnit('dupla falta', 'duplas faltas'),
-      max: 99,
-      emphasis: StatEmphasis.error,
-    ),
-  ],
-  rankings: [
-    RankingDef(
-      title: 'Aces',
-      statKey: 'aces',
-      unit: 'aces',
-      emptyMessage: 'Nenhum ace lançado nas súmulas ainda.',
-    ),
-    RankingDef(title: 'Winners', statKey: 'winners', unit: 'winners'),
-  ],
-  standings: tennisStandings,
-  eventKinds: [],
-  supportsFieldLineup: false,
-  usesDominantFoot: false,
-  games: GameSetRules(
-    formats: MatchFormat.values,
-    defaultFormat: MatchFormat.superTieBreak,
-  ),
-);
-
 /// Esportes liberados nesta versão (os outros ainda não aparecem no app). O
 /// vôlei foi liberado na Etapa 7 da Fase 2 e o basquete na Etapa 6 da Fase 3,
 /// os dois no build 0.1.0+8.
@@ -1192,7 +834,6 @@ SportRules rulesFor(Sport sport) => switch (sport) {
   Sport.football => footballRules,
   Sport.volleyball => volleyballRules,
   Sport.basketball => basketballRules,
-  Sport.tennis => tennisRules,
 };
 
 /// Regras do esporte da [modality]; sem modalidade, o futebol.

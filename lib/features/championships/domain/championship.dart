@@ -1,5 +1,4 @@
 import '../../games/domain/game.dart';
-import '../../sports/domain/sport_rules.dart' show MatchFormat;
 import '../../teams/domain/team.dart';
 
 /// Como o campeonato é disputado (escolhido por quem cria).
@@ -91,8 +90,6 @@ class Championship {
     this.signupEnabled = false,
     this.signupCode,
     this.bestOf,
-    this.matchFormat,
-    this.noAd = false,
   });
 
   factory Championship.fromMap(Map<String, dynamic> map) => Championship(
@@ -120,8 +117,6 @@ class Championship {
     signupEnabled: map['signup_enabled'] as bool? ?? false,
     signupCode: map['signup_code'] as String?,
     bestOf: map['best_of'] as int?,
-    matchFormat: MatchFormat.tryFromKey(map['match_format'] as String?),
-    noAd: map['no_ad'] as bool? ?? false,
   );
 
   final String? id;
@@ -162,10 +157,6 @@ class Championship {
 
   /// Vôlei: melhor de 3 ou de 5 (o banco põe o padrão da modalidade).
   final int? bestOf;
-
-  /// Tênis: o formato das partidas e se são sem vantagem (no-ad).
-  final MatchFormat? matchFormat;
-  final bool noAd;
 
   /// "3 amarelos = 1 jogo · vermelho = 1 jogo" (ou "sem suspensão").
   String get suspensionRule {
@@ -249,8 +240,6 @@ class Championship {
     signupEnabled: signupEnabled ?? this.signupEnabled,
     signupCode: signupCode ?? this.signupCode,
     bestOf: bestOf,
-    matchFormat: matchFormat,
-    noAd: noAd,
   );
 }
 
@@ -369,10 +358,6 @@ class ChampionshipMatch {
     this.homePenalties,
     this.awayPenalties,
     this.setScores,
-    this.tieBreaks,
-    this.resultType = ResultType.normal,
-    this.homeWon,
-    this.countedSets,
   });
 
   factory ChampionshipMatch.fromMap(Map<String, dynamic> map) =>
@@ -396,13 +381,6 @@ class ChampionshipMatch {
         homePenalties: map['home_penalties'] as int?,
         awayPenalties: map['away_penalties'] as int?,
         setScores: parseSetScores(map['set_scores']),
-        tieBreaks: parseTieBreaks(map['tie_breaks']),
-        resultType: ResultType.fromKey(map['result_type'] as String?),
-        homeWon: switch (map['winner_side']) {
-          final String side => side == 'home',
-          _ => null,
-        },
-        countedSets: parseSetScores(map['counted_sets']),
       );
 
   final String id;
@@ -426,28 +404,6 @@ class ChampionshipMatch {
   /// Vôlei: o placar de cada set (mandante, visitante); [homeScore] e
   /// [awayScore] são os sets vencidos.
   final List<(int, int)>? setScores;
-
-  /// Tênis: pontos de quem perdeu o tie-break de cada set (ver
-  /// [Game.tieBreaks]).
-  final List<int?>? tieBreaks;
-
-  /// Tênis: se terminou jogando, por W.O. ou por desistência.
-  final ResultType resultType;
-
-  /// No W.O. e na desistência, se o mandante venceu.
-  final bool? homeWon;
-
-  /// Os sets que contam na classificação no W.O. e na desistência (o banco
-  /// calcula); nulo na partida que terminou jogando: valem os [setScores].
-  final List<(int, int)>? countedSets;
-
-  /// Inscrição que perdeu por W.O.; nulo sem W.O.
-  String? get walkoverLoserId =>
-      resultType != ResultType.walkover || homeWon == null
-      ? null
-      : homeWon!
-      ? awayId
-      : homeId;
 
   /// Pontos de cada lado dentro dos sets (vôlei; 0 sem sets).
   int get homeSetPoints =>
