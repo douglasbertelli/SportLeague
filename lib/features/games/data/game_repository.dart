@@ -54,12 +54,23 @@ class GameRepository {
   /// Vôlei: os sets lançados por quem marcou, na visão dele (time,
   /// adversário). O banco confere os sets e grava o placar em sets
   /// vencidos; lista vazia ou nula tira o placar.
-  Future<void> setSets(String gameId, List<(int, int)>? sets) => _client
+  /// [tieBreaks] (tênis) vai sempre junto: sobra de um placar antigo não vale
+  /// para os sets novos.
+  Future<void> setSets(
+    String gameId,
+    List<(int, int)>? sets, {
+    List<int?>? tieBreaks,
+  }) => _client
       .from('games')
       .update(
         sets == null || sets.isEmpty
-            ? {'set_scores': null, 'team_score': null, 'opponent_score': null}
-            : {'set_scores': setScoresToJson(sets)},
+            ? {
+                'set_scores': null,
+                'tie_breaks': null,
+                'team_score': null,
+                'opponent_score': null,
+              }
+            : {'set_scores': setScoresToJson(sets), 'tie_breaks': tieBreaks},
       )
       .eq('id', gameId);
 

@@ -664,6 +664,57 @@ class GameSetRules {
     return high == target || high - low == minLead;
   }
 
+  /// Os tie-breaks para gravar com os [sets]: só ficam os pontos ([typed]) dos
+  /// sets decididos no tie-break; nulo se não sobra nenhum.
+  List<int?>? tieBreaksFor(
+    List<(int, int)> sets,
+    List<int?> typed, {
+    required MatchFormat format,
+  }) {
+    final points = [
+      for (final (index, (a, b)) in sets.indexed)
+        !format.isSuperTieBreak(index + 1) &&
+                wentToTieBreak(a, b, format.gamesPerSet)
+            ? typed[index]
+            : null,
+    ];
+    return points.any((value) => value != null) ? points : null;
+  }
+
+  /// O que impede salvar os [sets], para mostrar a quem lança; nulo se valem.
+  /// Com [requireComplete], a partida precisa ter vencedor.
+  String? problem(
+    List<(int, int)> sets, {
+    required MatchFormat format,
+    required bool requireComplete,
+  }) {
+    for (var count = 1; count <= sets.length; count++) {
+      if (progress(sets.sublist(0, count), format: format) != null) continue;
+      if (count > 1 &&
+          isOver(
+            progress(sets.sublist(0, count - 1), format: format)!,
+            format,
+          )) {
+        return 'Tem set a mais: a partida já tinha vencedor antes do '
+            '${nameFor(format, count).toLowerCase()}.';
+      }
+      if (format.isSuperTieBreak(count)) {
+        return 'O super tie-break vai até $superTieBreakPoints pontos, com '
+            '$minLead de diferença.';
+      }
+      final games = format.gamesPerSet;
+      return '${nameFor(format, count)}: vence quem fizer $games games com '
+          '$minLead de diferença, ou ${games + 1}x${games - 1}, ou '
+          '${games + 1}x$games no tie-break.';
+    }
+    if (requireComplete && matchResult(sets, format: format) == null) {
+      final wins = format.setsToWin;
+      return 'A partida ainda não terminou: alguém precisa vencer '
+          '$wins ${wins == 1 ? 'set' : 'sets'}.';
+    }
+    return null;
+  }
+
   /// Sets vencidos até agora (a partida em andamento). Nulo se algum set não
   /// terminou ou se há set depois de alguém já ter vencido.
   ({int a, int b})? progress(

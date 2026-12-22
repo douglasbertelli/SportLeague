@@ -1,3 +1,4 @@
+import '../../sports/domain/sport_rules.dart' show MatchFormat;
 import '../../teams/domain/team.dart';
 import '../../venues/domain/venue.dart';
 import 'match_clock.dart';
@@ -100,6 +101,9 @@ class Game {
     this.opponentScore,
     this.bestOf,
     this.setScores,
+    this.matchFormat,
+    this.noAd = false,
+    this.tieBreaks,
     this.clock,
     this.championship,
   });
@@ -144,6 +148,9 @@ class Game {
       opponentScore: map['opponent_score'] as int?,
       bestOf: map['best_of'] as int?,
       setScores: parseSetScores(map['set_scores']),
+      matchFormat: MatchFormat.tryFromKey(map['match_format'] as String?),
+      noAd: map['no_ad'] as bool? ?? false,
+      tieBreaks: parseTieBreaks(map['tie_breaks']),
       clock: MatchClock.fromMap(map),
       championship: GameChampionship.fromMap(map['championship_match']),
     );
@@ -208,6 +215,16 @@ class Game {
   /// Vôlei: o placar de cada set lançado, na visão de quem marcou o jogo
   /// (time, adversário); [teamScore] e [opponentScore] são os sets vencidos.
   final List<(int, int)>? setScores;
+
+  /// Tênis: o formato da partida (o banco põe o super tie-break se não vier).
+  final MatchFormat? matchFormat;
+
+  /// Tênis: sem vantagem; no 40 iguais, o próximo ponto decide o game.
+  final bool noAd;
+
+  /// Tênis: um item por set, com os pontos de quem perdeu o tie-break; nulo
+  /// no set sem tie-break ou sem os pontos lançados.
+  final List<int?>? tieBreaks;
 
   /// Relógio da partida; nulo enquanto não foi iniciado. Controlado só pelas
   /// ações do relógio (não é enviado pelo formulário).
@@ -290,12 +307,13 @@ class Game {
         : [for (final (a, b) in sets) (b, a)];
   }
 
-  /// "25-20, 23-25, 25-18" do ponto de vista de [viewerTeamId]; nulo sem
-  /// sets.
+  /// "25-20, 23-25, 25-18" (no tênis, "7-6(5), 6-3") do ponto de vista de
+  /// [viewerTeamId]; nulo sem sets.
   String? setsLabelFor(String viewerTeamId) =>
       switch (setScoresFor(viewerTeamId)) {
         final sets? when sets.isNotEmpty => [
-          for (final (mine, theirs) in sets) '$mine-$theirs',
+          for (final (index, set) in sets.indexed)
+            setLabel(set, tieBreakOf(tieBreaks, index)),
         ].join(', '),
         _ => null,
       };
@@ -329,6 +347,9 @@ class Game {
       'venue_id': venueId,
       // Só o vôlei tem melhor de; no futebol fica nulo.
       'best_of': bestOf,
+      // Formato e no-ad são só do tênis.
+      'match_format': matchFormat?.key,
+      'no_ad': noAd,
       'location': location == null || location.isEmpty ? null : location,
     };
   }
@@ -389,6 +410,26 @@ List<(int, int)>? parseSetScores(Object? value) {
   }
   return sets;
 }
+
+/// Placar por período digitado no editor: os sets (ou quartos) e, no tênis, os
+/// pontos dos tie-breaks (ver [Game.tieBreaks]).
+typedef PeriodScores = ({List<(int, int)> sets, List<int?>? tieBreaks});
+
+/// Tie-breaks do banco (`[5, null]`); nulo sem tie-breaks ou com formato
+/// inesperado.
+List<int?>? parseTieBreaks(Object? value) {
+  if (value is! List) return null;
+  if (value.any((points) => points != null && points is! num)) return null;
+  return [for (final points in value) (points as num?)?.toInt()];
+}
+
+/// Pontos do tie-break do set [index] (0, 1…); nulo se não há.
+int? tieBreakOf(List<int?>? tieBreaks, int index) =>
+    tieBreaks != null && index < tieBreaks.length ? tieBreaks[index] : null;
+
+/// "25-20" ou, com os pontos de quem perdeu o tie-break, "7-6(5)".
+String setLabel((int, int) set, int? tieBreak) =>
+    '${set.$1}-${set.$2}${tieBreak == null ? '' : '($tieBreak)'}';
 
 /// Sets para gravar (`set_scores`).
 List<List<int>> setScoresToJson(List<(int, int)> sets) => [
