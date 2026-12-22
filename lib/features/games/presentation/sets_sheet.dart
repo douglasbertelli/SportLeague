@@ -11,11 +11,12 @@ import '../../teams/domain/team.dart';
 import '../data/game_repository.dart';
 import '../domain/game.dart';
 
-/// Lança os sets do vôlei ou os quartos do basquete (quem marcou o jogo).
+/// Lança os sets do vôlei e do tênis ou os quartos do basquete (quem marcou o
+/// jogo).
 /// Com [requireComplete], só salva a partida terminada (placar depois do
 /// jogo); sem, salva período a período (placar ao vivo). Devolve os períodos
 /// na visão de quem marcou, ou nulo se voltar.
-Future<List<(int, int)>?> showSetsSheet(
+Future<PeriodScores?> showSetsSheet(
   BuildContext context, {
   required Game game,
   required String myTeam,
@@ -25,17 +26,19 @@ Future<List<(int, int)>?> showSetsSheet(
   context,
   modality: game.modality,
   bestOf: game.bestOf,
+  format: game.matchFormat,
   initial: game.setScores,
+  initialTieBreaks: game.tieBreaks,
   firstName: myTeam,
   secondName: opponent,
   requireComplete: requireComplete,
 );
 
-/// Lança os sets (vôlei) ou quartos (basquete) de uma partida da [modality]
+/// Lança os sets (vôlei, tênis) ou quartos (basquete) de uma partida da [modality]
 /// (jogo do time ou jogo de campeonato): cada período é ([firstName],
 /// [secondName]). Com [requireComplete], só devolve a partida terminada.
-/// Nulo se voltar.
-Future<List<(int, int)>?> showSetsEditor(
+/// Nulo se voltar. [format] e [initialTieBreaks]: só no tênis.
+Future<PeriodScores?> showSetsEditor(
   BuildContext context, {
   required Modality? modality,
   required int? bestOf,
@@ -43,12 +46,16 @@ Future<List<(int, int)>?> showSetsEditor(
   required String firstName,
   required String secondName,
   required bool requireComplete,
-}) => showAppSheet<List<(int, int)>>(
+  MatchFormat? format,
+  List<int?>? initialTieBreaks,
+}) => showAppSheet<PeriodScores>(
   context,
   builder: (_) => _SetsSheet(
     modality: modality,
     bestOf: bestOf,
+    format: format,
     initial: initial,
+    initialTieBreaks: initialTieBreaks,
     myTeam: firstName,
     opponent: secondName,
     requireComplete: requireComplete,
@@ -61,10 +68,12 @@ Future<bool> saveSets(
   WidgetRef ref, {
   required Game game,
   required String teamId,
-  required List<(int, int)> sets,
+  required PeriodScores scores,
 }) async {
   try {
-    await ref.read(gameRepositoryProvider).setSets(game.id!, sets);
+    await ref
+        .read(gameRepositoryProvider)
+        .setSets(game.id!, scores.sets, tieBreaks: scores.tieBreaks);
     ref
       ..invalidate(teamGamesProvider(teamId))
       ..invalidate(teamStatsProvider(teamId));
@@ -81,7 +90,9 @@ class _SetsSheet extends StatefulWidget {
   const _SetsSheet({
     required this.modality,
     required this.bestOf,
+    required this.format,
     required this.initial,
+    required this.initialTieBreaks,
     required this.myTeam,
     required this.opponent,
     required this.requireComplete,
@@ -89,7 +100,9 @@ class _SetsSheet extends StatefulWidget {
 
   final Modality? modality;
   final int? bestOf;
+  final MatchFormat? format;
   final List<(int, int)>? initial;
+  final List<int?>? initialTieBreaks;
   final String myTeam;
   final String opponent;
   final bool requireComplete;
@@ -101,9 +114,12 @@ class _SetsSheet extends StatefulWidget {
 class _SetsSheetState extends State<_SetsSheet> {
   late final SportRules _rules = rulesForModality(widget.modality);
 
-  /// Vôlei: sets; basquete: quartos (um dos dois existe).
+  /// Vôlei: sets; basquete: quartos; tênis: games (um dos três existe).
   late final SetRules? _sets = _rules.sets;
   late final QuarterRules? _quarters = _rules.quarters;
+  late final GameSetRules? _games = _rules.games;
+  late final MatchFormat _format =
+      widget.format ?? _games?.defaultFormat ?? MatchFormat.superTieBreak;
   late final Modality? _modality = widget.modality;
   late final int _bestOf =
       widget.bestOf ?? _sets?.defaultBestOf[_modality] ?? 5;
@@ -112,6 +128,14 @@ class _SetsSheetState extends State<_SetsSheet> {
   late final List<(TextEditingController, TextEditingController)> _rows = [
     for (final (a, b) in widget.initial ?? const <(int, int)>[])
       (TextEditingController(text: '$a'), TextEditingController(text: '$b')),
+  ];
+
+  /// Tênis: os pontos de quem perdeu o tie-break, um campo por período.
+  late final List<TextEditingController> _tieBreaks = [
+    for (var i = 0; i < _rows.length; i++)
+      TextEditingController(
+        text: '${tieBreakOf(widget.initialTieBreaks, i) ?? ''}',
+      ),
   ];
 
   String? _error;
@@ -128,10 +152,15 @@ class _SetsSheetState extends State<_SetsSheet> {
       a.dispose();
       b.dispose();
     }
+    for (final points in _tieBreaks) {
+      points.dispose();
+    }
     super.dispose();
   }
 
   void _addRow() => setState(() {
+    // Antes de _rows: a lista nasce do tamanho dela.
+    _tieBreaks.add(TextEditingController());
     _rows.add((TextEditingController(), TextEditingController()));
     _error = null;
   });
@@ -140,6 +169,7 @@ class _SetsSheetState extends State<_SetsSheet> {
     final (a, b) = _rows.removeLast();
     a.dispose();
     b.dispose();
+    _tieBreaks.removeLast().dispose();
     _error = null;
   });
 
@@ -160,17 +190,35 @@ class _SetsSheetState extends State<_SetsSheet> {
     if (_quarters case final quarters?) {
       return quarters.nameFor(_modality, index + 1);
     }
+    if (_games case final games?) return games.nameFor(_format, index + 1);
     final names = _rules.periods.names;
     return index < names.length ? names[index] : '${index + 1}º set';
   }
 
-  /// Se dá para lançar mais um período: no vôlei, até o melhor de; no
+  /// Se o período [index] foi ao tie-break (tênis): aí pede os pontos.
+  bool _wentToTieBreak(int index) {
+    final games = _games;
+    if (games == null || _format.isSuperTieBreak(index + 1)) return false;
+    final mine = int.tryParse(_rows[index].$1.text);
+    final theirs = int.tryParse(_rows[index].$2.text);
+    return mine != null &&
+        theirs != null &&
+        games.wentToTieBreak(mine, theirs, _format.gamesPerSet);
+  }
+
+  /// Se dá para lançar mais um período: no tênis, enquanto não há vencedor; no vôlei, até o melhor de; no
   /// basquete, os quartos do tempo normal e, empatado, a prorrogação.
   bool get _canAdd {
     if (_quarters case final quarters?) {
       if (_rows.length < quarters.regularFor(_modality)) return true;
       final rows = _read();
       return rows != null && quarters.needsOvertime(rows, modality: _modality);
+    }
+    if (_games case final games?) {
+      final rows = _read();
+      final over =
+          rows != null && games.matchResult(rows, format: _format) != null;
+      return _rows.length < _format.bestOf && !over;
     }
     return _rows.length < _bestOf;
   }
@@ -181,6 +229,9 @@ class _SetsSheetState extends State<_SetsSheet> {
       if (_rows.length >= regular) return 'Adicionar prorrogação';
       return regular == 1 ? 'Adicionar período' : 'Adicionar quarto';
     }
+    if (_games != null && _format.isSuperTieBreak(_rows.length + 1)) {
+      return 'Adicionar super tie-break';
+    }
     return 'Adicionar set';
   }
 
@@ -190,8 +241,28 @@ class _SetsSheetState extends State<_SetsSheet> {
       setState(
         () => _error = _quarters != null
             ? 'Preencha os pontos de cada período.'
+            : _games != null
+            ? 'Preencha os games de cada set.'
             : 'Preencha os pontos de cada set.',
       );
+      return;
+    }
+    if (_games case final games?) {
+      final problem = games.problem(
+        rows,
+        format: _format,
+        requireComplete: widget.requireComplete,
+      );
+      if (problem != null) {
+        setState(() => _error = problem);
+        return;
+      }
+      Navigator.of(context).pop((
+        sets: rows,
+        tieBreaks: games.tieBreaksFor(rows, [
+          for (final points in _tieBreaks) int.tryParse(points.text),
+        ], format: _format),
+      ));
       return;
     }
     if (_quarters case final quarters?) {
@@ -210,7 +281,7 @@ class _SetsSheetState extends State<_SetsSheet> {
         );
         return;
       }
-      Navigator.of(context).pop(rows);
+      Navigator.of(context).pop((sets: rows, tieBreaks: null));
       return;
     }
     final sets = _sets!;
@@ -233,7 +304,7 @@ class _SetsSheetState extends State<_SetsSheet> {
       );
       return;
     }
-    Navigator.of(context).pop(rows);
+    Navigator.of(context).pop((sets: rows, tieBreaks: null));
   }
 
   @override
@@ -263,6 +334,7 @@ class _SetsSheetState extends State<_SetsSheet> {
         final quarters? =>
           '${quarters.regularFor(_modality)} quartos; o placar é a soma. '
               'Empatado no fim, vai para a prorrogação.',
+        null when _games != null => '${_format.description}.',
         null =>
           'Melhor de $_bestOf: vence quem fechar '
               '${_sets!.setsToWin(_bestOf)} sets.',
@@ -286,6 +358,18 @@ class _SetsSheetState extends State<_SetsSheet> {
                 field(theirs, widget.opponent),
               ],
             ),
+            if (_wentToTieBreak(index))
+              TextField(
+                controller: _tieBreaks[index],
+                decoration: const InputDecoration(
+                  labelText: 'Pontos de quem perdeu o tie-break',
+                  helperText: 'Opcional: no 7-6(5), é o 5',
+                  counterText: '',
+                ),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                maxLength: 2,
+              ),
             const SizedBox(height: 8),
           ],
           // Quebra a linha quando os dois botões não cabem ("Adicionar
@@ -328,7 +412,16 @@ class _SetsSheetState extends State<_SetsSheet> {
   }
 }
 
-/// Placar ao vivo por período: no vôlei, o placar em sets e os sets já
+/// Tênis: "Super tie-break · sem vantagem"; nulo nos outros esportes.
+String? matchFormatLabel(Game game) => switch (game.rules.games) {
+  final games? => [
+    (game.matchFormat ?? games.defaultFormat).label,
+    if (game.noAd) 'sem vantagem',
+  ].join(' · '),
+  null => null,
+};
+
+/// Placar ao vivo por período: no vôlei e no tênis, o placar em sets e os sets já
 /// lançados; no basquete, a soma dos pontos e os quartos. Para quem marcou o
 /// jogo, o botão de lançar o período que terminou.
 class LiveSetsScore extends ConsumerStatefulWidget {
@@ -366,7 +459,7 @@ class _LiveSetsScoreState extends ConsumerState<LiveSetsScore> {
       ref,
       game: game,
       teamId: widget.team.id!,
-      sets: sets,
+      scores: sets,
     );
     if (mounted) setState(() => _saving = false);
   }
@@ -382,6 +475,12 @@ class _LiveSetsScoreState extends ConsumerState<LiveSetsScore> {
     final quarters = rules.quarters;
     String name(int index) {
       if (quarters != null) return quarters.nameFor(game.modality, index + 1);
+      if (rules.games case final games?) {
+        return games.nameFor(
+          game.matchFormat ?? games.defaultFormat,
+          index + 1,
+        );
+      }
       final names = rules.periods.names;
       return index < names.length ? names[index] : '${index + 1}º set';
     }
@@ -414,7 +513,11 @@ class _LiveSetsScoreState extends ConsumerState<LiveSetsScore> {
           const SizedBox(height: 8),
           for (final (index, (a, b)) in rows.indexed)
             Text(
-              '${name(index)}: $a × $b',
+              '${name(index)}: $a × $b'
+              '${switch (tieBreakOf(game.tieBreaks, index)) {
+                final points? => ' ($points)',
+                null => '',
+              }}',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),

@@ -155,6 +155,16 @@ aparece para o usuário.
 - Lançamento em games, com o super tie-break e os pontos do tie-break
   ("7-6(5)").
 
+> **Como ficou:** o formulário do jogo tem "Formato da partida" (com a
+> descrição) e "Sem vantagem (no-ad)"; o cartão e os detalhes mostram os dois.
+> O mesmo editor de sets serve ao jogo e ao campeonato: no 7x6 (ou 5x4) pede
+> os pontos de quem perdeu o tie-break, opcionais; empatado, oferece o super
+> tie-break; com vencedor, não oferece outro set. As mensagens dizem qual set
+> está errado (`GameSetRules.problem` / `gameSetsProblem`). O placar vai
+> sempre com `tie_breaks` junto, para não sobrar o de um placar antigo. O
+> campeonato já lê o formato, mas a escolha no cadastro é da Etapa 5; até lá
+> vale o super tie-break.
+
 ### Etapa 4 — W.O. e desistência (app, site e banco)
 
 - `result_type` (normal, W.O., desistência) e o lado vencedor, em jogos e

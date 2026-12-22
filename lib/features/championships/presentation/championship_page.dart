@@ -14,6 +14,7 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../games/domain/game.dart';
 import '../../games/presentation/sets_sheet.dart';
 import '../../games/presentation/game_card.dart'
     show formatGameDay, formatGameTime;
@@ -403,14 +404,16 @@ class _ChampionshipPageState extends ConsumerState<ChampionshipPage> {
     // Vôlei e basquete: o placar é por período (sets, quartos), com a
     // partida terminada e sem pênaltis.
     final rules = championship.rules;
-    List<(int, int)>? setScores;
+    PeriodScores? setScores;
     _ScoreResult? result;
     if (rules.hasPeriodScores) {
       setScores = await showSetsEditor(
         context,
         modality: championship.modality,
         bestOf: championship.bestOf,
+        format: championship.matchFormat,
         initial: match.setScores,
+        initialTieBreaks: match.tieBreaks,
         firstName: teams[match.homeId]!.name,
         secondName: teams[match.awayId]!.name,
         requireComplete: true,
@@ -418,9 +421,10 @@ class _ChampionshipPageState extends ConsumerState<ChampionshipPage> {
       if (setScores == null) return;
       // Sets vencidos no vôlei; a soma dos quartos no basquete.
       final won = rules.periodsResult(
-        setScores,
+        setScores.sets,
         modality: championship.modality,
         bestOf: championship.bestOf,
+        format: championship.matchFormat,
       )!;
       result = (
         home: won.a,
@@ -443,7 +447,11 @@ class _ChampionshipPageState extends ConsumerState<ChampionshipPage> {
     final sets = setScores;
     await _run(() async {
       if (sets != null) {
-        await _repository.setSets(match.id, sets);
+        await _repository.setSets(
+          match.id,
+          sets.sets,
+          tieBreaks: sets.tieBreaks,
+        );
       } else {
         await _repository.setScore(
           match.id,
@@ -1184,7 +1192,7 @@ class _MatchTile extends StatelessWidget {
         ? ' (${match.homePenalties} x ${match.awayPenalties} pên.)'
         : switch (match.setScores) {
             final sets? when sets.isNotEmpty =>
-              ' (${[for (final (a, b) in sets) '$a-$b'].join(', ')})',
+              ' (${[for (final (i, set) in sets.indexed) setLabel(set, tieBreakOf(match.tieBreaks, i))].join(', ')})',
             _ => '',
           };
 

@@ -173,12 +173,22 @@ class ChampionshipRepository {
 
   /// Vôlei: os sets do jogo (mandante, visitante). O banco confere e grava o
   /// placar em sets vencidos; lista vazia ou nula apaga o placar.
-  Future<void> setSets(String matchId, List<(int, int)>? sets) => _client
+  /// [tieBreaks]: tênis, os pontos dos tie-breaks.
+  Future<void> setSets(
+    String matchId,
+    List<(int, int)>? sets, {
+    List<int?>? tieBreaks,
+  }) => _client
       .from('championship_matches')
       .update(
         sets == null || sets.isEmpty
-            ? {'set_scores': null, 'home_score': null, 'away_score': null}
-            : {'set_scores': setScoresToJson(sets)},
+            ? {
+                'set_scores': null,
+                'tie_breaks': null,
+                'home_score': null,
+                'away_score': null,
+              }
+            : {'set_scores': setScoresToJson(sets), 'tie_breaks': tieBreaks},
       )
       .eq('id', matchId);
 

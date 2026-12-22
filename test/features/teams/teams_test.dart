@@ -51,6 +51,7 @@ import 'package:sport_league/features/games/presentation/opponent_picker_page.da
 import 'package:sport_league/features/games/presentation/games_tab.dart';
 import 'package:sport_league/features/games/presentation/new_friendly.dart';
 import 'package:sport_league/features/home/presentation/team_dashboard.dart';
+import 'package:sport_league/features/sports/domain/sport_rules.dart';
 import 'package:sport_league/features/teams/data/team_repository.dart';
 import 'package:sport_league/features/teams/data/opponent_rating_repository.dart';
 import 'package:sport_league/features/teams/domain/season.dart';
@@ -2072,6 +2073,52 @@ void main() {
       expect(saved.toMap()['host_is_home'], isFalse);
       expect(saved.toMap().containsKey('team_score'), isFalse);
       expect(saved.toMap().containsKey('type'), isFalse);
+    });
+
+    testWidgets('tênis: escolhe o formato da partida e o no-ad', (
+      tester,
+    ) async {
+      _usePhoneScreen(tester);
+      const tennisTeam = Team(
+        id: 'team-a',
+        ownerId: 'u1',
+        name: 'Dupla da Rede',
+        sport: Sport.tennis,
+        modalities: {Modality.tennisSingles},
+      );
+      final games = FakeGameRepository({});
+      final container = await _container(
+        teams: FakeTeamRepository([tennisTeam]),
+        games: games,
+        venues: FakeVenueRepository([arena]),
+      );
+      final game = Game(
+        id: 'g1',
+        teamId: 'team-a',
+        opponent: 'Rival',
+        opponentGuestId: 'guest-1',
+        modality: Modality.tennisSingles,
+        scheduledAt: DateTime(2026, 12, 27, 15),
+        venueId: arena.id,
+        venue: arena,
+      );
+      await _pumpPage(tester, container, GameFormPage(game: game));
+
+      // Sem escolha, o super tie-break, com vantagem; sem "melhor de".
+      expect(find.text('Super tie-break'), findsOneWidget);
+      expect(find.textContaining('super tie-break até 10'), findsOneWidget);
+      expect(find.textContaining('Melhor de 5'), findsNothing);
+
+      await tapVisible(tester, find.text('Super tie-break'));
+      await tapVisible(tester, find.text('Sets curtos').last);
+      expect(find.textContaining('até 4 games'), findsOneWidget);
+      await tapVisible(tester, find.text('Sem vantagem (no-ad)'));
+      await tapVisible(tester, find.text('Salvar'));
+
+      final saved = games.updated.single;
+      expect(saved.matchFormat, MatchFormat.shortSets);
+      expect(saved.noAd, isTrue);
+      expect(saved.bestOf, isNull);
     });
 
     testWidgets('cria time fictício quando o adversário não existe', (
