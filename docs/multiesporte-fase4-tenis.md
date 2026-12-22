@@ -134,7 +134,20 @@ aparece para o usuário.
   `double_faults`), `match_format` e `no_ad` em `games` e `championships`,
   `tie_breaks` (pontos do tie-break de cada set) e os gatilhos
   `apply_game_sets` / `apply_match_sets` conferindo o placar do tênis.
-- Testada num bloco desfeito antes de aplicar; aplicada só com confirmação.
+- Testada antes de aplicar; aplicada só com confirmação.
+
+> **Como ficou:** `tennis_modalities` só cria os valores de enum.
+> `tennis_sets` cria a súmula, a tabela `match_formats` (os cinco formatos),
+> as colunas `match_format` e `no_ad` (jogos e campeonatos) e `tie_breaks`
+> (jogos e jogos de campeonato: um item por set, com os pontos de quem perdeu
+> o tie-break, ou nulo) e `private.tennis_result`, que confere os sets e
+> devolve os vencidos. Sem formato, vale o super tie-break. A sincronia entre
+> o jogo do time e o do campeonato leva o formato, o no-ad e os tie-breaks, e
+> a página pública também os devolve. Testadas num Postgres local (PGlite) com
+> todas as migrations do repositório: 55 verificações, com o futebol, o vôlei
+> e o basquete iguais. As funções alteradas foram comparadas com as da
+> produção antes. `team_profile_stats` ainda soma o super tie-break inteiro
+> em `points_for`: acertar na Etapa 6.
 
 ### Etapa 3 — Placar set a set (app e site)
 
@@ -160,6 +173,7 @@ aparece para o usuário.
 ### Etapa 6 — Súmula e rankings (app e site)
 
 - Aces, winners e duplas faltas; rankings do time e do campeonato.
+- `team_profile_stats`: o super tie-break vale um game em `points_for`.
 - Fundos de banner do tênis (quadra, rede, bola, raquete).
 
 ### Etapa 7 — Liberar o tênis
