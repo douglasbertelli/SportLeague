@@ -154,6 +154,10 @@ class _ChampionshipSignupCardState
                       },
                     ),
                     FilledButton.tonalIcon(
+                      // Numa linha, sem a largura total do tema.
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 40),
+                      ),
                       onPressed: _share,
                       icon: const Icon(Icons.share_outlined),
                       label: const Text('Compartilhar'),

@@ -90,6 +90,22 @@ void main() {
     );
     expect(find.text('2 de 5 confirmados'), findsOneWidget);
     expect(find.text('1 Talvez'), findsOneWidget);
+    // A barra tem um trecho visível por resposta, na proporção de cada uma.
+    final bar = find.descendant(
+      of: find.byType(PresenceSummary),
+      matching: find.descendant(
+        of: find.byType(Expanded),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    expect(bar, findsNWidgets(4));
+    for (var i = 0; i < 4; i++) {
+      expect(tester.getSize(bar.at(i)).height, 6);
+    }
+    expect(
+      tester.getSize(bar.at(0)).width,
+      moreOrLessEquals(tester.getSize(bar.at(1)).width * 2, epsilon: 0.1),
+    );
 
     await tester.tap(find.text('Presença'));
     await tester.pumpAndSettle();
