@@ -9,6 +9,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:sport_league/core/media/picked_image.dart';
 import 'package:sport_league/core/media/square_crop_page.dart';
 import 'package:sport_league/core/supabase/supabase_providers.dart';
+import 'package:sport_league/core/theme/app_theme.dart';
 import 'package:sport_league/features/championships/data/championship_repository.dart';
 import 'package:sport_league/features/championships/domain/championship.dart';
 import 'package:sport_league/features/championships/domain/championship_stats.dart';
@@ -261,6 +262,7 @@ Future<void> _pump(
   FakeChampionshipRepository repository, {
   String userId = 'u1',
   List<Override> overrides = const [],
+  ThemeData? theme,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.6;
@@ -273,6 +275,7 @@ Future<void> _pump(
         championshipRepositoryProvider.overrideWithValue(repository),
       ],
       child: MaterialApp(
+        theme: theme,
         home: ChampionshipPage(championshipId: 'c1', random: Random(7)),
       ),
     ),
@@ -582,6 +585,8 @@ void main() {
     await _pump(
       tester,
       repository,
+      // O tema do app dá largura total aos botões; o da linha do link não usa.
+      theme: AppTheme.dark(),
       overrides: [
         shareTextProvider.overrideWithValue((text) async => texts.add(text)),
       ],

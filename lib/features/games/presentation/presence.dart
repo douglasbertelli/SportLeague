@@ -186,6 +186,7 @@ class PresenceSummary extends ConsumerWidget {
                   child: SizedBox(
                     height: 6,
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final part in parts)
                           if (part.count > 0)
