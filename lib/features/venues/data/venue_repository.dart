@@ -21,7 +21,7 @@ class VenueRepository {
         'name.ilike.%$term%,neighborhood.ilike.%$term%,city.ilike.%$term%',
       );
     }
-    final rows = await request.order('name').limit(50);
+    final rows = await request.order('name', ascending: true).limit(50);
     return rows.map(Venue.fromMap).toList();
   }
 

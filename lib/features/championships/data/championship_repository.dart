@@ -74,7 +74,7 @@ class ChampionshipRepository {
         .from('championship_teams')
         .select('*, team:teams(logo_url, owner_id)')
         .eq('championship_id', championshipId)
-        .order('created_at');
+        .order('created_at', ascending: true);
     return rows.map(ChampionshipTeam.fromMap).toList();
   }
 
@@ -110,9 +110,9 @@ class ChampionshipRepository {
         .from('championship_matches')
         .select('*, venue:venues(name)')
         .eq('championship_id', championshipId)
-        .order('stage')
-        .order('round')
-        .order('slot');
+        .order('stage', ascending: true)
+        .order('round', ascending: true)
+        .order('slot', ascending: true);
     return rows.map(ChampionshipMatch.fromMap).toList();
   }
 

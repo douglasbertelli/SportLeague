@@ -41,14 +41,14 @@ class OpponentRepository {
       teams = teams.ilike('neighborhood', like(neighborhood));
     }
     final results = await Future.wait([
-      teams.order('name').limit(_limit),
+      teams.order('name', ascending: true).limit(_limit),
       _client
           .from('guest_teams')
           .select()
           .eq('owner_id', ownerId)
           .eq('modality', modality.key)
           .ilike('name', pattern)
-          .order('name')
+          .order('name', ascending: true)
           .limit(_limit),
     ]);
     return (
@@ -109,7 +109,7 @@ class OpponentRepository {
         .from('guest_teams')
         .select()
         .eq('owner_id', ownerId)
-        .order('name');
+        .order('name', ascending: true);
     return rows.where(isSupportedModalityRow).map(GuestTeam.fromMap).toList();
   }
 
