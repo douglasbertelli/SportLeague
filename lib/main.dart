@@ -51,7 +51,7 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
-        // Antes de entrar, o verde da marca.
+        // Antes de entrar, a cor da marca.
         signedOutProvider.overrideWith(
           (ref) => ref.watch(currentUserIdProvider) == null,
         ),

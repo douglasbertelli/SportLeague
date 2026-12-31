@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../ads/presentation/ad_banner.dart';
 
 import '../../../core/router/routes.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -512,7 +513,8 @@ class _NotificationTile extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: FilledButton.tonalIcon(
-                      style: FilledButton.styleFrom(
+                      style: AppTheme.tonalButton(
+                        context,
                         minimumSize: const Size(0, 40),
                       ),
                       onPressed: onTap,

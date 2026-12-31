@@ -21,7 +21,7 @@ Future<ProviderContainer> _container([
 }
 
 void main() {
-  test('28 cores, verde por padrão e a escolha fica salva', () async {
+  test('28 cores, a da marca por padrão e a escolha fica salva', () async {
     expect(appColors, hasLength(28));
     expect({for (final color in appColors) color.id}, hasLength(28));
 
@@ -33,7 +33,7 @@ void main() {
     await container.read(appColorProvider.notifier).select(blue);
     expect(container.read(appColorProvider).name, 'Azul');
 
-    // Reabrindo o app, a cor salva volta; uma inválida cai no verde.
+    // Reabrindo o app, a cor salva volta; uma inválida cai na da marca.
     container = await _container({'app_color': 'blue'});
     expect(container.read(appColorProvider).id, 'blue');
     container = await _container({'app_color': 'nao-existe'});
@@ -72,22 +72,19 @@ void main() {
     expect(preferences.getString('app_color.a'), 'red');
   });
 
-  test('o padrão é o verde do logo', () async {
+  test('o padrão é a paleta da marca', () async {
     final brand = appColors.first;
-    expect(brand.color, const Color(0xFF07F469));
-    // No escuro, o verde exato do logo; no claro, um tom mais escuro, que
-    // contrasta com o fundo branco.
-    expect(AppTheme.dark().colorScheme.primary, const Color(0xFF07F469));
-    expect(AppTheme.dark().colorScheme.onPrimary, Colors.black);
-    // No escuro, fundo preto (#000000) e cartões em cinza neutro, sem o tom
-    // verde (como o site).
-    expect(AppTheme.dark().colorScheme.surface, Colors.black);
+    expect(brand.color, const Color(0xFFD1DB58));
+    // No escuro, o limão do logo sobre o verde-escuro (como o site); no
+    // claro, o oliva, que contrasta com o fundo claro.
+    expect(AppTheme.dark().colorScheme.primary, const Color(0xFFD1DB58));
+    expect(AppTheme.dark().colorScheme.surface, const Color(0xFF011915));
     expect(
       AppTheme.dark().colorScheme.surfaceContainer,
-      const Color(0xFF121212),
+      const Color(0xFF0A2C25),
     );
-    // No claro, o fundo continua o gerado pela cor.
-    expect(AppTheme.light().colorScheme.surface, isNot(Colors.black));
+    expect(AppTheme.light().colorScheme.primary, const Color(0xFF5B6414));
+    expect(AppTheme.light().colorScheme.surface, const Color(0xFFF3F6F2));
     expect(
       ThemeData.estimateBrightnessForColor(
         AppTheme.light().colorScheme.primary,
@@ -95,7 +92,7 @@ void main() {
       Brightness.dark,
     );
 
-    // Antes de entrar, o verde da marca, mesmo com outra cor salva.
+    // Antes de entrar, a cor da marca, mesmo com outra cor salva.
     SharedPreferences.setMockInitialValues({'app_color': 'blue'});
     final preferences = await SharedPreferences.getInstance();
     final container = ProviderContainer(
@@ -106,6 +103,93 @@ void main() {
     );
     addTearDown(container.dispose);
     expect(container.read(appColorProvider).id, 'green');
+  });
+
+  test('textos da paleta da marca têm contraste AA', () {
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance() + 0.05;
+      final lb = b.computeLuminance() + 0.05;
+      return la > lb ? la / lb : lb / la;
+    }
+
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      final c = theme.colorScheme;
+      for (final (text, background) in [
+        for (final surface in [
+          c.surface,
+          c.surfaceContainerLow,
+          c.surfaceContainer,
+          c.surfaceContainerHigh,
+          c.surfaceContainerHighest,
+        ]) ...[
+          (c.onSurface, surface),
+          (c.onSurfaceVariant, surface),
+          (c.primary, surface),
+          (c.tertiary, surface),
+        ],
+        (c.onPrimary, c.primary),
+        (c.onPrimaryContainer, c.primaryContainer),
+        (c.onSecondary, c.secondary),
+        (c.onSecondaryContainer, c.secondaryContainer),
+        (c.onTertiary, c.tertiary),
+        (c.onTertiaryContainer, c.tertiaryContainer),
+        (BrandColors.deepGreen, BrandColors.pink),
+      ]) {
+        expect(
+          contrast(text, background),
+          greaterThanOrEqualTo(4.5),
+          reason: '${theme.brightness}: $text sobre $background',
+        );
+      }
+    }
+  });
+
+  testWidgets('rosa só nos botões de ação da marca', (tester) async {
+    Future<Map<String, Color?>> colorsOf(AppColor color) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark(color: color),
+          themeAnimationDuration: Duration.zero,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Column(
+                children: [
+                  FilledButton(onPressed: () {}, child: const Text('Ação')),
+                  FilledButton.tonal(
+                    style: AppTheme.tonalButton(context),
+                    onPressed: () {},
+                    child: const Text('Secundário'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return {
+        for (final label in ['Ação', 'Secundário'])
+          label: tester
+              .widget<Material>(
+                find
+                    .ancestor(
+                      of: find.text(label),
+                      matching: find.byType(Material),
+                    )
+                    .first,
+              )
+              .color,
+      };
+    }
+
+    final brand = await colorsOf(appColors.first);
+    expect(brand['Ação'], BrandColors.pink);
+    expect(brand['Secundário'], const Color(0xFF1C4A3F));
+
+    // Com a cor do time, o botão segue o destaque dela.
+    final red = appColors.firstWhere((color) => color.id == 'red');
+    final team = await colorsOf(red);
+    expect(team['Ação'], AppTheme.dark(color: red).colorScheme.primary);
   });
 
   test('o tema claro e o escuro seguem a cor escolhida', () {
@@ -121,7 +205,9 @@ void main() {
     // O cinza dos textos secundários não muda com a cor.
     expect(
       AppTheme.dark(color: red).colorScheme.onSurfaceVariant,
-      AppTheme.dark().colorScheme.onSurfaceVariant,
+      AppTheme.dark(color: appColors.firstWhere((color) => color.id == 'blue'))
+          .colorScheme
+          .onSurfaceVariant,
     );
   });
 
@@ -175,8 +261,8 @@ void main() {
     );
     Color primary() =>
         Theme.of(tester.element(find.byType(AppColorTile))).colorScheme.primary;
-    final greenPrimary = primary();
-    expect(find.text('Verde SportLeague'), findsOneWidget);
+    final brandPrimary = primary();
+    expect(find.text('SportLeague'), findsOneWidget);
 
     await tester.tap(find.text('Cor do app'));
     await tester.pumpAndSettle();
@@ -186,7 +272,7 @@ void main() {
 
     // Já aplicou, com a folha aberta.
     expect(find.text('Pronto · Bordô'), findsOneWidget);
-    expect(primary(), isNot(greenPrimary));
+    expect(primary(), isNot(brandPrimary));
     final preferences = container.read(sharedPreferencesProvider);
     expect(preferences.getString('app_color'), 'wine');
 

@@ -42,6 +42,7 @@ import 'package:sport_league/features/invites/data/invite_repository.dart'
 import 'package:sport_league/features/games/domain/match_clock.dart';
 import 'package:sport_league/features/games/domain/score_dispute.dart';
 import 'package:sport_league/core/router/routes.dart';
+import 'package:sport_league/core/theme/app_colors.dart';
 import 'package:sport_league/core/theme/app_theme.dart';
 import 'package:sport_league/features/games/data/opponent_repository.dart';
 import 'package:sport_league/features/games/domain/opponent.dart';
@@ -348,7 +349,12 @@ void main() {
     });
 
     test('subtítulos em cinza neutro, mais fracos que os títulos', () {
-      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      // Fora da paleta da marca, que tem o seu próprio tom.
+      final blue = appColors.firstWhere((color) => color.id == 'blue');
+      for (final theme in [
+        AppTheme.light(color: blue),
+        AppTheme.dark(color: blue),
+      ]) {
         final grey = theme.colorScheme.onSurfaceVariant;
         // Cinza: vermelho, verde e azul iguais (sem o tom verde do tema).
         expect(grey.r, grey.g);

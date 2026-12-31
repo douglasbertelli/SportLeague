@@ -1,17 +1,36 @@
 import 'package:flutter/material.dart';
 
+/// Cores da marca, as mesmas do site.
+abstract final class BrandColors {
+  /// Destaques; também a cor do símbolo e do "League" nos arquivos do logo.
+  static const lime = Color(0xFFD1DB58);
+
+  /// O limão no tema claro, escuro o bastante para ler sobre o fundo claro.
+  static const olive = Color(0xFF5B6414);
+
+  /// Só botões de ação.
+  static const pink = Color(0xFFE97C99);
+
+  /// Fundo do tema escuro e texto do claro.
+  static const deepGreen = Color(0xFF011915);
+}
+
 /// Cor que o usuário escolhe para o app (a do time, por exemplo). O tema
 /// inteiro, claro e escuro, é gerado a partir dela.
 class AppColor {
   /// Cor com tom: a paleta vem dela.
-  const AppColor(
-    this.id,
-    this.name,
-    this.color, {
-    this.darkPrimary,
-    this.pureBlack = false,
-  }) : lightAccent = null,
-       darkAccent = null;
+  const AppColor(this.id, this.name, this.color)
+    : isBrand = false,
+      pureBlack = false,
+      lightAccent = null,
+      darkAccent = null;
+
+  /// A cor da marca: esquemas próprios, claro e escuro, com os tons do site.
+  const AppColor.brand(this.id, this.name, this.color)
+    : isBrand = true,
+      pureBlack = false,
+      lightAccent = null,
+      darkAccent = null;
 
   /// Cinza ou preto: superfícies neutras e o destaque nos tons dados (no
   /// escuro, um tom claro, senão o destaque some no fundo).
@@ -22,7 +41,7 @@ class AppColor {
     required Color this.lightAccent,
     required Color this.darkAccent,
     this.pureBlack = false,
-  }) : darkPrimary = null;
+  }) : isBrand = false;
 
   final String id;
   final String name;
@@ -37,16 +56,20 @@ class AppColor {
   /// No tema escuro, fundo preto puro.
   final bool pureBlack;
 
-  /// Destaque exato no tema escuro (o verde do logo, vivo sobre o fundo
-  /// escuro). No claro vale o tom gerado da cor, escuro o bastante para
-  /// contrastar com o branco.
-  final Color? darkPrimary;
+  /// A paleta da marca, com o rosa nos botões de ação ([action]).
+  final bool isBrand;
+
+  /// Cor dos botões de ação; nula, eles seguem o destaque do tema.
+  Color? get action => isBrand ? BrandColors.pink : null;
+
+  /// Texto e ícone sobre [action].
+  Color? get onAction => isBrand ? BrandColors.deepGreen : null;
 
   bool get isNeutral => lightAccent != null;
 
   /// Esquema de cores do tema [brightness]. Com [pureBlack], no escuro o
-  /// fundo é preto (#000000) e as superfícies, cinzas neutros (os mesmos do
-  /// site), sem o tom da cor.
+  /// fundo é preto (#000000) e as superfícies, cinzas neutros, sem o tom da
+  /// cor.
   ColorScheme scheme(Brightness brightness) {
     final scheme = _scheme(brightness);
     return pureBlack && brightness == Brightness.dark
@@ -64,19 +87,12 @@ class AppColor {
   }
 
   ColorScheme _scheme(Brightness brightness) {
+    if (isBrand) {
+      return brightness == Brightness.dark ? _brandDark : _brandLight;
+    }
     final accent = brightness == Brightness.dark ? darkAccent : lightAccent;
     if (accent == null) {
-      final scheme = ColorScheme.fromSeed(
-        seedColor: color,
-        brightness: brightness,
-      );
-      return switch (darkPrimary) {
-        final primary? when brightness == Brightness.dark => scheme.copyWith(
-          primary: primary,
-          onPrimary: Colors.black,
-        ),
-        _ => scheme,
-      };
+      return ColorScheme.fromSeed(seedColor: color, brightness: brightness);
     }
     // Sem tom: a variante monocromática não puxa para nenhuma cor.
     final base = ColorScheme.fromSeed(
@@ -92,17 +108,77 @@ class AppColor {
   }
 }
 
-/// As cores oferecidas; a primeira (o verde do logo) é a padrão e a das telas
+final _brandDark =
+    ColorScheme.fromSeed(
+      seedColor: BrandColors.lime,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: BrandColors.lime,
+      onPrimary: BrandColors.deepGreen,
+      primaryContainer: const Color(0xFF3B4413),
+      onPrimaryContainer: const Color(0xFFEAF0A6),
+      secondary: const Color(0xFFABC4BA),
+      onSecondary: BrandColors.deepGreen,
+      secondaryContainer: const Color(0xFF1C4A3F),
+      onSecondaryContainer: const Color(0xFFF4F4F4),
+      tertiary: const Color(0xFF9CC9F5),
+      onTertiary: BrandColors.deepGreen,
+      tertiaryContainer: const Color(0xFF1D3F5C),
+      onTertiaryContainer: const Color(0xFFD6E9FB),
+      surface: BrandColors.deepGreen,
+      surfaceDim: BrandColors.deepGreen,
+      surfaceBright: const Color(0xFF1C4A3F),
+      surfaceContainerLowest: const Color(0xFF01120F),
+      surfaceContainerLow: const Color(0xFF061F1A),
+      surfaceContainer: const Color(0xFF0A2C25),
+      surfaceContainerHigh: const Color(0xFF10362D),
+      surfaceContainerHighest: const Color(0xFF153F35),
+      onSurface: const Color(0xFFF4F4F4),
+      onSurfaceVariant: const Color(0xFFABC4BA),
+      outline: const Color(0xFF45705F),
+      outlineVariant: const Color(0xFF1C4A3F),
+      inverseSurface: const Color(0xFFF4F4F4),
+      onInverseSurface: BrandColors.deepGreen,
+      inversePrimary: BrandColors.olive,
+      surfaceTint: BrandColors.lime,
+    );
+
+final _brandLight = ColorScheme.fromSeed(seedColor: BrandColors.lime).copyWith(
+  primary: BrandColors.olive,
+  onPrimary: Colors.white,
+  primaryContainer: const Color(0xFFE8EDB4),
+  onPrimaryContainer: const Color(0xFF353B08),
+  secondary: const Color(0xFF4D625A),
+  onSecondary: Colors.white,
+  secondaryContainer: const Color(0xFFD3E4DB),
+  onSecondaryContainer: BrandColors.deepGreen,
+  tertiary: const Color(0xFF2A6496),
+  onTertiary: Colors.white,
+  tertiaryContainer: const Color(0xFFD3E6F8),
+  onTertiaryContainer: const Color(0xFF0B2F4D),
+  surface: const Color(0xFFF3F6F2),
+  surfaceDim: const Color(0xFFD6DFD7),
+  surfaceBright: Colors.white,
+  surfaceContainerLowest: Colors.white,
+  surfaceContainerLow: Colors.white,
+  surfaceContainer: const Color(0xFFEAF0EA),
+  surfaceContainerHigh: const Color(0xFFE3EBE4),
+  surfaceContainerHighest: const Color(0xFFDCE6DE),
+  onSurface: BrandColors.deepGreen,
+  onSurfaceVariant: const Color(0xFF4D625A),
+  outline: const Color(0xFF71867C),
+  outlineVariant: const Color(0xFFC9D6CE),
+  inverseSurface: BrandColors.deepGreen,
+  onInverseSurface: const Color(0xFFF4F4F4),
+  inversePrimary: BrandColors.lime,
+  surfaceTint: BrandColors.olive,
+);
+
+/// As cores oferecidas; a primeira (a da marca) é a padrão e a das telas
 /// antes do login.
 const appColors = <AppColor>[
-  AppColor(
-    'green',
-    'Verde SportLeague',
-    Color(0xFF07F469),
-    darkPrimary: Color(0xFF07F469),
-    // O padrão: no escuro, fundo preto como o site e o logo.
-    pureBlack: true,
-  ),
+  // O id continua 'green': é o que está salvo nos aparelhos.
+  AppColor.brand('green', 'SportLeague', BrandColors.lime),
   AppColor('lime', 'Verde-limão', Color(0xFF7CB342)),
   AppColor('olive', 'Oliva', Color(0xFF808000)),
   AppColor('teal', 'Verde-água', Color(0xFF00897B)),

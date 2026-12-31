@@ -143,7 +143,7 @@ class _LockScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Como a tela de login: o verde da marca (a cor do time ainda nem carregou
+    // Como a tela de login: a cor da marca (a cor do time ainda nem carregou
     // ao abrir o app), no modo claro ou escuro escolhido.
     final theme = Theme.of(context).brightness == Brightness.dark
         ? AppTheme.dark()

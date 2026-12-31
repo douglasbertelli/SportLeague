@@ -10,7 +10,7 @@ export 'app_colors.dart';
 /// não depender dos times.
 final colorTeamProvider = Provider<({String id, String name})?>((ref) => null);
 
-/// Sem ninguém logado (login, cadastro, abertura): o app fica no verde da
+/// Sem ninguém logado (login, cadastro, abertura): o app fica na cor da
 /// marca, combinando com o logo. O app liga à sessão em `main.dart`.
 final signedOutProvider = Provider<bool>((ref) => false);
 
@@ -20,7 +20,7 @@ final appColorProvider = NotifierProvider<AppColorNotifier, AppColor>(
 
 /// Cor do app, salva no aparelho: cada time tem a sua. Time sem cor própria
 /// (e quem não tem time) usa a cor geral, a escolhida antes de existir a cor
-/// por time; o padrão é o verde.
+/// por time; o padrão é a da marca.
 class AppColorNotifier extends Notifier<AppColor> {
   static const _key = 'app_color';
 

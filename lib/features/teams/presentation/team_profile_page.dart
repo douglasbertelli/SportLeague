@@ -8,6 +8,7 @@ import '../../ads/presentation/ad_banner.dart';
 import '../../sports/domain/sport_rules.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -734,6 +735,7 @@ class _UpcomingGameSheet extends StatelessWidget {
       actions: [
         if (opponentId != null)
           FilledButton.tonalIcon(
+            style: AppTheme.tonalButton(context),
             onPressed: () {
               Navigator.of(context).pop();
               context.push(Routes.teamProfile, extra: opponentId);
