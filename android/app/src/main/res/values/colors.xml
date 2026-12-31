@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#111111</color>
+    <!-- Fundo da abertura: o verde-escuro da marca, como no iOS. -->
+    <color name="launch_background">#011915</color>
     <!-- Destaque das notificações: o limão SportLeague (#D1DB58)
          mais escuro, para ler bem também na cortina clara. -->
     <color name="notification_color">#8A9620</color>
