@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../games/domain/game.dart';
 import '../../teams/domain/team.dart';
 
@@ -392,7 +393,7 @@ enum BannerBrand {
       values.where((brand) => brand.name == name).firstOrNull ?? logo;
 }
 
-/// De onde vêm as cores da marca: o desenho (o "S", verde no original) e as
+/// De onde vêm as cores da marca: o desenho (o "S", limão no original) e as
 /// letras do logo.
 enum BannerBrandColor {
   /// O desenho na cor de destaque e as letras na cor do texto: combina com
@@ -402,15 +403,15 @@ enum BannerBrandColor {
   /// Tudo na cor do texto, discreto.
   text('Uma cor'),
 
-  /// O verde da marca e as letras na cor do texto.
+  /// O limão da marca e as letras na cor do texto.
   original('Original');
 
   const BannerBrandColor(this.label);
 
   final String label;
 
-  /// O verde do símbolo nos arquivos do logo.
-  static const brandGreen = Color(0xFF07F469);
+  /// A cor do símbolo nos arquivos do logo.
+  static const brandMark = BrandColors.lime;
 
   /// As cores do desenho e das letras com o [style].
   ({Color mark, Color word}) resolve(BannerStyle style) {
@@ -418,7 +419,7 @@ enum BannerBrandColor {
     return switch (this) {
       art => (mark: style.accent, word: word),
       text => (mark: word, word: word),
-      original => (mark: brandGreen, word: word),
+      original => (mark: brandMark, word: word),
     };
   }
 
@@ -448,8 +449,11 @@ class BannerStyle {
   /// O padrão a partir da cor do time ([teamColor], o destaque).
   factory BannerStyle.forTeam(Color teamColor) {
     final hsl = HSLColor.fromColor(teamColor);
-    // Fundo: a cor do time bem escura (cores neutras viram quase preto).
-    final background = hsl.saturation < 0.1
+    // Fundo: a cor do time bem escura (cores neutras viram quase preto); na
+    // cor da marca, o verde-escuro dela.
+    final background = teamColor == BrandColors.lime
+        ? BrandColors.deepGreen
+        : hsl.saturation < 0.1
         ? const Color(0xFF111111)
         : hsl
               .withLightness(0.14)

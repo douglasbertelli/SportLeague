@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/env.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -155,7 +156,8 @@ class _ChampionshipSignupCardState
                     ),
                     FilledButton.tonalIcon(
                       // Numa linha, sem a largura total do tema.
-                      style: FilledButton.styleFrom(
+                      style: AppTheme.tonalButton(
+                        context,
                         minimumSize: const Size(0, 40),
                       ),
                       onPressed: _share,

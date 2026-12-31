@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -433,6 +434,7 @@ class _LiveSetsScoreState extends ConsumerState<LiveSetsScore> {
         if (widget.canEdit) ...[
           const SizedBox(height: 12),
           FilledButton.tonalIcon(
+            style: AppTheme.tonalButton(context),
             onPressed: _saving ? null : _enter,
             icon: const Icon(Icons.scoreboard_outlined),
             label: Text(

@@ -37,7 +37,7 @@ final _game = Game(
 /// Estilo só com a DM Sans (vem com o app): os testes não baixam fontes.
 const _offlineStyle = BannerStyle(
   background: Color(0xFF111111),
-  accent: Color(0xFF07F469),
+  accent: Color(0xFFD1DB58),
   text: Colors.white,
   titleFont: BannerFont.dmSans,
   bodyFont: BannerFont.dmSans,
@@ -136,7 +136,7 @@ void main() {
       expect(mono.mark, mono.word);
       expect(
         BannerBrandColor.original.resolve(_offlineStyle).mark,
-        BannerBrandColor.brandGreen,
+        BannerBrandColor.brandMark,
       );
     });
 
@@ -146,10 +146,10 @@ void main() {
     });
 
     test('o padrão do time escurece o fundo e mantém o destaque visível', () {
-      final green = BannerStyle.forTeam(const Color(0xFF07F469));
-      expect(green.accent, const Color(0xFF07F469));
+      final brand = BannerStyle.forTeam(const Color(0xFFD1DB58));
+      expect(brand.accent, const Color(0xFFD1DB58));
       expect(
-        ThemeData.estimateBrightnessForColor(green.background),
+        ThemeData.estimateBrightnessForColor(brand.background),
         Brightness.dark,
       );
       // Time preto: o destaque vira branco para aparecer no fundo escuro.
@@ -501,7 +501,7 @@ void main() {
     expect(style.bodyScale, greaterThan(1));
     expect(style.titleScale, 1);
 
-    // Marca: só o símbolo, com o verde original; depois sem marca.
+    // Marca: só o símbolo, com o limão original; depois sem marca.
     final symbol = find.bySemanticsLabel('Marca Símbolo');
     await tester.ensureVisible(symbol);
     await tester.pump();

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/media/whistle_player.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -182,6 +183,7 @@ class _MatchClockPanelState extends ConsumerState<MatchClockPanel> {
       return _isHost
           ? Center(
               child: FilledButton.tonalIcon(
+                style: AppTheme.tonalButton(context),
                 onPressed: _saving ? null : _start,
                 icon: const Icon(Icons.play_arrow),
                 label: Text('Iniciar ${periods.names.first}'),
@@ -278,6 +280,7 @@ class _MatchClockPanelState extends ConsumerState<MatchClockPanel> {
                       ),
               if (clock.phase == MatchPhase.first)
                 FilledButton.tonalIcon(
+                  style: AppTheme.tonalButton(context),
                   onPressed: enabled
                       ? () => _confirmThen(
                           ClockAction.endHalf,
@@ -291,6 +294,7 @@ class _MatchClockPanelState extends ConsumerState<MatchClockPanel> {
                 ),
               if (clock.phase == MatchPhase.interval)
                 FilledButton.tonalIcon(
+                  style: AppTheme.tonalButton(context),
                   onPressed: enabled
                       ? () => _run(ClockAction.startSecond)
                       : null,
@@ -299,6 +303,7 @@ class _MatchClockPanelState extends ConsumerState<MatchClockPanel> {
                 ),
               if (clock.phase == MatchPhase.second)
                 FilledButton.tonalIcon(
+                  style: AppTheme.tonalButton(context),
                   onPressed: enabled
                       ? () => _confirmThen(
                           ClockAction.finish,

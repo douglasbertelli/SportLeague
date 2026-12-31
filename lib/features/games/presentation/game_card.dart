@@ -665,7 +665,7 @@ class _GameCardState extends ConsumerState<GameCard> {
                             child: OutlinedButton(
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size(88, 48),
-                                // Texto verde e borda um pouco mais escura
+                                // Texto no destaque e borda um pouco mais escura
                                 // que a padrão.
                                 foregroundColor: colors.primary,
                                 side: BorderSide(

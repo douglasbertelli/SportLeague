@@ -608,7 +608,7 @@ class _Footer extends StatelessWidget {
 }
 
 /// A marca SportLeague (o logo ou só o símbolo) nas cores escolhidas em
-/// [BannerStyle.brandColor]: o verde do desenho vira a cor do desenho e as
+/// [BannerStyle.brandColor]: o limão do desenho vira a cor do desenho e as
 /// letras ([SvgTheme.currentColor]) a das letras.
 class BannerBrandMark extends StatelessWidget {
   const BannerBrandMark({super.key, required this.style, this.scale = 1});
@@ -641,7 +641,7 @@ class BannerBrandMark extends StatelessWidget {
   }
 }
 
-/// Troca o verde da marca pela cor [mark]. Igualdade pela cor, para o cache
+/// Troca o limão da marca pela cor [mark]. Igualdade pela cor, para o cache
 /// do SVG desenhar de novo quando ela muda.
 class _BrandColorMapper extends ColorMapper {
   const _BrandColorMapper(this.mark);
@@ -654,8 +654,7 @@ class _BrandColorMapper extends ColorMapper {
     String elementName,
     String attributeName,
     Color color,
-  ) =>
-      color.toARGB32() == BannerBrandColor.brandGreen.toARGB32() ? mark : color;
+  ) => color.toARGB32() == BannerBrandColor.brandMark.toARGB32() ? mark : color;
 
   @override
   bool operator ==(Object other) =>
