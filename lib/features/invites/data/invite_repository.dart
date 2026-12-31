@@ -70,7 +70,7 @@ class InviteRepository {
         .select('id, full_name, avatar_url')
         .eq('role', 'player')
         .ilike('full_name', '%$term%')
-        .order('full_name')
+        .order('full_name', ascending: true)
         .limit(30);
     return rows.map(PlayerSummary.fromMap).toList();
   }

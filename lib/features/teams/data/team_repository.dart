@@ -24,7 +24,7 @@ class TeamRepository {
         .from('teams')
         .select(teamColumns)
         .eq('owner_id', ownerId)
-        .order('name');
+        .order('name', ascending: true);
     return rows.where(isSupportedSportRow).map(Team.fromMap).toList();
   }
 
@@ -34,7 +34,7 @@ class TeamRepository {
         .from('teams')
         .select('$teamColumns, team_coaches!inner(profile_id)')
         .eq('team_coaches.profile_id', profileId)
-        .order('name');
+        .order('name', ascending: true);
     return rows.where(isSupportedSportRow).map(Team.fromMap).toList();
   }
 
@@ -45,7 +45,7 @@ class TeamRepository {
         .from('teams')
         .select('$teamColumns, team_players!inner(profile_id)')
         .eq('team_players.profile_id', profileId)
-        .order('name');
+        .order('name', ascending: true);
     return rows.where(isSupportedSportRow).map(Team.fromMap).toList();
   }
 
@@ -63,7 +63,7 @@ class TeamRepository {
         .ilike('name', '%$term%')
         .isFilter('inactive_at', null);
     if (sport != null) request = request.eq('sport', sport.name);
-    final rows = await request.order('name').limit(30);
+    final rows = await request.order('name', ascending: true).limit(30);
     return rows.where(isSupportedSportRow).map(Team.fromMap).toList();
   }
 

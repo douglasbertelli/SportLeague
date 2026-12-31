@@ -29,7 +29,7 @@ class GameRepository {
           '(logo_url, guest_team_id))',
         )
         .or('team_id.eq.$teamId,opponent_team_id.eq.$teamId')
-        .order('scheduled_at');
+        .order('scheduled_at', ascending: true);
     return rows.map(Game.fromMap).toList();
   }
 

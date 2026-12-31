@@ -17,7 +17,7 @@ class DisputeRepository {
         .from('score_disputes')
         .select('*, game:games(team_id)')
         .eq('status', 'open')
-        .order('created_at');
+        .order('created_at', ascending: true);
     return [
       for (final row in rows)
         if (row['team_id'] == teamId ||

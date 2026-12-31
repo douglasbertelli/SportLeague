@@ -25,7 +25,7 @@ class AthleteRepository {
         .from('team_players')
         .select('*, profile:profiles(avatar_url, nickname, full_name)')
         .eq('team_id', teamId)
-        .order('name');
+        .order('name', ascending: true);
     final athletes = rows
         .map(Athlete.fromMap)
         .map((athlete) => athlete.copyWith(photoUrl: athlete.profilePhotoUrl))

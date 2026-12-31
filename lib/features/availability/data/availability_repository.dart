@@ -15,9 +15,9 @@ class AvailabilityRepository {
         .from('team_availability')
         .select('*, team_availability_skips(on_date)')
         .eq('team_id', teamId)
-        .order('starts_at')
-        .order('weekday')
-        .order('start_time');
+        .order('starts_at', ascending: true)
+        .order('weekday', ascending: true)
+        .order('start_time', ascending: true);
     return rows.map(Availability.fromMap).toList();
   }
 

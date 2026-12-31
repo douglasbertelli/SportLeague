@@ -15,7 +15,7 @@ class FundraiserRepository {
         .from('fundraisers')
         .select()
         .eq('team_id', teamId)
-        .order('closed')
+        .order('closed', ascending: true)
         .order('created_at', ascending: false);
     return rows.map(Fundraiser.fromMap).toList();
   }
