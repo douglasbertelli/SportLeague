@@ -1,6 +1,6 @@
 # Política de Privacidade do SportLeague
 
-**Última atualização:** 5 de dezembro de 2026
+**Última atualização:** 31 de dezembro de 2026
 
 Esta Política de Privacidade explica como o aplicativo **SportLeague** ("SportLeague", "aplicativo", "nós") coleta, usa, compartilha e protege os dados pessoais de quem o utiliza ("você", "usuário"). Ela segue a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, "LGPD").
 
@@ -44,8 +44,10 @@ O encarregado é o canal de comunicação entre você, o SportLeague e a Autorid
 
 - **Atividade esportiva:** jogos, placares, escalações, formações, súmulas, gols, assistências, cartões, presença confirmada, estatísticas e campeonatos.
 - **Organização do time:** disponibilidade de horários, convites, vínculos entre jogadores, técnicos e times, mensalidades (valores e quem pagou) e vaquinhas.
+- **Mural do time:** avisos, enquetes, votos, comentários, reações e quem leu cada aviso.
 - **Notificações:** o histórico de avisos enviados a você dentro do aplicativo.
-- **Denúncias:** quando você denuncia um time, um local ou um atleta, guardamos quem denunciou, o motivo, os detalhes escritos e uma cópia do conteúdo denunciado, para analisar o caso. Quem criou o conteúdo não fica sabendo quem denunciou.
+- **Denúncias:** quando você denuncia um time, um local, um atleta, um aviso ou um comentário do mural, guardamos quem denunciou, o motivo, os detalhes escritos e uma cópia do conteúdo denunciado, para analisar o caso. Quem criou o conteúdo não fica sabendo quem denunciou.
+- **Bloqueios:** quando você bloqueia uma pessoa, guardamos quem bloqueou, quem foi bloqueado, o nome mostrado na sua lista e a data, para impedir novos contatos entre vocês. A pessoa não é avisada, e só você vê a sua lista, em **Perfil > Pessoas bloqueadas**. Ao desbloquear, o registro é apagado.
 - **Plano e assinatura:** plano contratado (Gratuito ou Premium), período de teste, por onde a assinatura foi feita (loja do aplicativo ou site), situação, data de vencimento e histórico de pagamentos da assinatura.
 - **Dados técnicos:** um identificador do seu aparelho fornecido pelo Firebase, usado apenas para enviar notificações push; tipo de sistema (Android ou iOS); e registros técnicos necessários para segurança e funcionamento do serviço.
 - **Anúncios (plano Gratuito):** quem está no plano Gratuito vê anúncios do Google: no aplicativo, pelo **Google AdMob**; no site (app.sportleague.com.br), pelo **Google AdSense**. Para exibir, limitar e medir esses anúncios, o Google coleta dados do aparelho e do navegador, como o identificador de publicidade (o ID de publicidade do Android ou, no iPhone, o IDFA, só se você permitir o rastreamento), cookies de publicidade no navegador, o endereço IP e a localização aproximada deduzida dele, o modelo do aparelho e as interações com os anúncios. Os planos pagos não exibem anúncios.
@@ -78,7 +80,7 @@ O site (app.sportleague.com.br) usa cookies **essenciais** para manter você con
 | Gerenciar o plano, o teste grátis e a assinatura Premium | Execução de contrato (inciso V) |
 | Preencher o endereço automaticamente pelo CEP | Execução de contrato (inciso V) |
 | Exibir anúncios no plano Gratuito | Consentimento (inciso I), para anúncios personalizados, e legítimo interesse (inciso IX), para anúncios não personalizados |
-| Garantir a segurança, prevenir fraudes e abusos, e analisar denúncias de conteúdo | Legítimo interesse (inciso IX) |
+| Garantir a segurança, prevenir fraudes e abusos, analisar denúncias de conteúdo e manter os bloqueios entre usuários | Legítimo interesse (inciso IX) |
 | Cumprir obrigações legais e atender autoridades | Cumprimento de obrigação legal (inciso II) e exercício regular de direitos (inciso VI) |
 
 **Não vendemos** dados pessoais. Os anúncios do plano Gratuito são do Google (AdMob no aplicativo e AdSense no site): os anúncios personalizados (com base nos seus interesses) dependem do seu consentimento, pedido pelo aplicativo ou pelo site quando aplicável; sem ele, os anúncios não são personalizados. Seu nome, e-mail, telefone e os dados dos seus times **não** são compartilhados com anunciantes.
@@ -90,6 +92,7 @@ O site (app.sportleague.com.br) usa cookies **essenciais** para manter você con
 - **Seu perfil** (nome, apelido e foto) pode ser visto por outros usuários do SportLeague, por exemplo, na busca por jogadores para convite.
 - **Dados de atleta e estatísticas** são vistos pelo dono e pelos técnicos dos times de que você participa e, nos campeonatos, pelos participantes.
 - **Mensalidades:** o administrador do time vê quem pagou; cada atleta vê a própria situação.
+- **Mural:** avisos, enquetes e comentários são vistos pelos membros do time. Você deixa de ver os de quem bloqueou.
 - **Times:** nome, logo, cidade e informações públicas do time podem ser vistos por qualquer usuário (por exemplo, para convidar para amistosos).
 - **Plano e pagamentos da assinatura:** apenas o próprio administrador.
 
@@ -136,6 +139,8 @@ O SportLeague permite cadastrar times de categorias de base, que podem incluir a
 - **Enquanto a conta estiver ativa**, mantemos os dados necessários para o funcionamento do aplicativo.
 - **Exclusão da conta:** quando você pede a exclusão no aplicativo (Perfil > Excluir conta), a conta fica **inativa por 7 dias** e deixa de aparecer para os outros usuários. Nesse prazo, você pode reativá-la entrando de novo. Depois dos 7 dias, a conta e os dados ligados a ela são **excluídos definitivamente**, incluindo, para administradores, os times criados e tudo o que pertence a eles. As imagens são removidas do armazenamento na limpeza automática diária.
 - **Atletas e times inativos:** permanecem guardados, com o histórico, até serem reativados ou excluídos pelo administrador.
+- **Mural:** se você excluir a conta, os avisos e comentários que fez no time de outra pessoa continuam lá, sem o seu nome, até serem apagados por quem administra o time.
+- **Denúncias e bloqueios:** os bloqueios são apagados quando você desbloqueia a pessoa ou quando uma das contas é excluída. As denúncias ficam guardadas para a segurança dos usuários mesmo depois da exclusão da conta, mas deixam de identificar quem denunciou.
 - **Registros e pagamentos:** podemos manter alguns dados pelo prazo exigido por lei (por exemplo, registros de acesso por 6 meses, conforme o Marco Civil da Internet, e dados fiscais e de pagamento pelo prazo legal aplicável), mesmo após a exclusão da conta. A Google Play, a App Store e o Asaas também mantêm os próprios registros dos pagamentos, conforme as políticas de cada um.
 
 ---
