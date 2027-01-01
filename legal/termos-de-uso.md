@@ -1,6 +1,6 @@
 # Termos de Uso do SportLeague
 
-**Última atualização:** 5 de dezembro de 2026
+**Última atualização:** 31 de dezembro de 2026
 
 Estes Termos de Uso ("Termos") regulam o uso do aplicativo **SportLeague** ("SportLeague", "aplicativo", "nós"), oferecido por **Douglas Bertelli de Oliveira**, com endereço em **Rua Professor Cardoso de Mello Neto, 1127 — São Paulo/SP**.
 
@@ -100,7 +100,11 @@ O descumprimento destas regras pode levar à remoção do conteúdo, à suspens�
 
 6.3. Você declara ter os direitos sobre o conteúdo enviado e é responsável por ele.
 
-6.4. **Denúncias:** o SportLeague não tolera conteúdo ofensivo, abusivo ou que viole estes Termos. Times, locais e atletas podem ser denunciados no próprio aplicativo, pela opção **Denunciar** no menu da tela (⋮), ou pelo e-mail informado na seção 12. A denúncia é anônima para quem criou o conteúdo. Analisamos as denúncias e removemos o conteúdo que viole estes Termos, podendo também suspender ou excluir a conta responsável.
+6.4. **Denúncias:** o SportLeague não tolera conteúdo ofensivo, abusivo ou que viole estes Termos. Times, locais, atletas e os avisos, enquetes e comentários do mural podem ser denunciados no próprio aplicativo ou no site, pela opção **Denunciar** no menu Mais opções (⋮), ou pelo e-mail informado na seção 12. A denúncia é anônima para quem criou o conteúdo. Analisamos as denúncias e removemos o conteúdo que viole estes Termos, podendo também suspender ou excluir a conta responsável.
+
+6.5. **Bloqueio de pessoas:** pelo mesmo menu, você pode bloquear quem administra um time, um atleta com conta no aplicativo ou quem publicou no mural. Vocês deixam de poder se convidar, seguir e marcar amistosos, os times dessa pessoa somem das suas buscas e os recados dela, do seu mural. A pessoa não é avisada, e os jogos que já existem continuam. Para desfazer, abra **Perfil > Pessoas bloqueadas**.
+
+6.6. **Filtro de palavras:** nomes, avisos, comentários e outros textos com palavras ofensivas podem ser recusados automaticamente na hora de salvar. O filtro não confere fotos nem identifica tudo: se encontrar conteúdo ofensivo, denuncie.
 
 ---
 
