@@ -72,7 +72,7 @@ class ChampionshipRepository {
   Future<List<ChampionshipTeam>> fetchTeams(String championshipId) async {
     final rows = await _client
         .from('championship_teams')
-        .select('*, team:teams(logo_url, owner_id)')
+        .select('*, team:teams(name, logo_url, owner_id)')
         .eq('championship_id', championshipId)
         .order('created_at', ascending: true);
     return rows.map(ChampionshipTeam.fromMap).toList();

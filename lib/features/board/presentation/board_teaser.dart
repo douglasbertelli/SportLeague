@@ -18,6 +18,7 @@ class BoardTeaser extends ConsumerWidget {
     if (board == null) return const SizedBox.shrink();
     final latest = board.posts.firstOrNull;
     final unread = board.unread;
+    final theme = Theme.of(context);
     return Card(
       child: ListTile(
         leading: Badge(
@@ -38,8 +39,12 @@ class BoardTeaser extends ConsumerWidget {
                   ? 'Publique avisos e enquetes para o time'
                   : 'Nenhum aviso ainda',
           },
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
+        ),
+        // Mesmo tamanho dos outros atalhos do Início.
+        subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () async {

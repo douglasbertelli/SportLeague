@@ -93,6 +93,15 @@
 				<string>com.sportleague.sportleague</string>
 			</array>
 		</dict>
+		<!-- Volta do login com Google (GOOGLE_IOS_CLIENT_ID invertido). -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.181855208023-37lg1obls5541j7j4ep67ma5btq3bt84</string>
+			</array>
+		</dict>
 	</array>
 	<!-- AdMob (anúncios do plano Gratuito). Este é o ID de TESTE do Google:
 	     troque pelo ID do app iOS no AdMob antes de publicar. -->

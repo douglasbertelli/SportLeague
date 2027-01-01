@@ -39,6 +39,8 @@ class _PlayerHomePageState extends State<PlayerHomePage> {
     return Scaffold(
       endDrawer: AppDrawer(profile: widget.profile),
       appBar: AppBar(
+        // Cada aba começa com a barra sem a cor de "rolado" da anterior.
+        key: ValueKey(_index),
         // No Início, a foto e o nome do jogador (o time do painel troca pelos
         // chips de Meus números).
         title: switch (_index) {

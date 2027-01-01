@@ -60,6 +60,7 @@ import '../../features/venues/domain/venue.dart';
 import '../../features/venues/presentation/venue_form_page.dart';
 import '../../features/venues/presentation/venues_page.dart';
 import '../supabase/supabase_providers.dart';
+import 'app_route.dart';
 import 'routes.dart';
 
 const _publicRoutes = {Routes.login, Routes.forgotPassword, Routes.signUp};
@@ -87,101 +88,101 @@ final routerProvider = Provider<GoRouter>((ref) {
       updateRequired: ref.read(updateRequiredProvider),
     ),
     routes: [
-      GoRoute(path: Routes.splash, builder: (_, _) => const SplashPage()),
-      GoRoute(
+      AppRoute(path: Routes.splash, builder: (_, _) => const SplashPage()),
+      AppRoute(
         path: Routes.updateRequired,
         builder: (_, _) => const UpdateRequiredPage(),
       ),
-      GoRoute(
+      AppRoute(
         path: Routes.accountInactive,
         builder: (_, _) => const AccountInactivePage(),
       ),
-      GoRoute(
+      AppRoute(
         path: Routes.privacy,
         builder: (_, _) => const LegalPage(document: LegalDocument.privacy),
       ),
-      GoRoute(
+      AppRoute(
         path: Routes.terms,
         builder: (_, _) => const LegalPage(document: LegalDocument.terms),
       ),
-      GoRoute(
+      AppRoute(
         path: Routes.acceptTerms,
         builder: (_, _) => const AcceptTermsPage(),
       ),
-      GoRoute(
+      AppRoute(
         path: Routes.login,
         builder: (_, _) => const LoginPage(),
         routes: [
-          GoRoute(
+          AppRoute(
             path: 'forgot-password',
             builder: (_, state) =>
                 ForgotPasswordPage(email: state.extra as String?),
           ),
-          GoRoute(path: 'signup', builder: (_, _) => const SignUpPage()),
+          AppRoute(path: 'signup', builder: (_, _) => const SignUpPage()),
         ],
       ),
-      GoRoute(
+      AppRoute(
         path: Routes.onboardingProfile,
         builder: (_, _) => const CompleteProfilePage(),
       ),
-      GoRoute(
+      AppRoute(
         path: Routes.onboardingAddress,
         builder: (_, _) => const AddressPage(isOnboarding: true),
       ),
-      GoRoute(
+      AppRoute(
         path: Routes.home,
         builder: (_, _) => const HomePage(),
         routes: [
-          GoRoute(path: 'address', builder: (_, _) => const AddressPage()),
-          GoRoute(
+          AppRoute(path: 'address', builder: (_, _) => const AddressPage()),
+          AppRoute(
             path: 'teams',
             builder: (_, _) => const TeamsPage(),
             routes: [
-              GoRoute(path: 'new', builder: (_, _) => const TeamFormPage()),
-              GoRoute(
+              AppRoute(path: 'new', builder: (_, _) => const TeamFormPage()),
+              AppRoute(
                 path: 'edit',
                 builder: (_, state) => TeamFormPage(team: state.extra as Team),
               ),
-              GoRoute(
+              AppRoute(
                 path: 'profile',
                 builder: (_, state) =>
                     TeamProfilePage(teamId: state.extra as String),
               ),
-              GoRoute(
+              AppRoute(
                 path: 'venue',
                 builder: (_, _) =>
                     const VenuesPage(picking: true, offerTeamLink: false),
               ),
-              GoRoute(
+              AppRoute(
                 path: 'search',
                 builder: (_, _) => const TeamSearchPage(),
               ),
             ],
           ),
-          GoRoute(
+          AppRoute(
             path: 'athletes/new',
             builder: (_, _) => const AthleteFormPage(),
           ),
-          GoRoute(
+          AppRoute(
             path: 'athletes/edit',
             builder: (_, state) =>
                 AthleteFormPage(athlete: state.extra as Athlete),
           ),
-          GoRoute(
+          AppRoute(
             path: 'athletes/profile',
             builder: (_, state) =>
                 AthleteProfilePage(athlete: state.extra as Athlete),
           ),
-          GoRoute(
+          AppRoute(
             path: 'games/new',
             builder: (_, state) =>
                 GameFormPage(scheduledAt: state.extra as DateTime?),
           ),
-          GoRoute(
+          AppRoute(
             path: 'games/edit',
             builder: (_, state) => GameFormPage(game: state.extra as Game),
           ),
-          GoRoute(
+          AppRoute(
             path: 'games/opponent',
             builder: (_, state) {
               final (:teamId, :modalities, :modality, :playsAs) =
@@ -194,15 +195,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               );
             },
           ),
-          GoRoute(
+          AppRoute(
             path: 'games/venue',
             builder: (_, _) => const VenuesPage(picking: true),
           ),
-          GoRoute(
+          AppRoute(
             path: 'venues',
             builder: (_, _) => const VenuesPage(),
             routes: [
-              GoRoute(
+              AppRoute(
                 path: 'new',
                 builder: (_, state) => switch (state.extra) {
                   final NewVenueArgs args => VenueFormPage(
@@ -212,83 +213,83 @@ final routerProvider = Provider<GoRouter>((ref) {
                   _ => const VenueFormPage(),
                 },
               ),
-              GoRoute(
+              AppRoute(
                 path: 'edit',
                 builder: (_, state) =>
                     VenueFormPage(venue: state.extra as Venue),
               ),
             ],
           ),
-          GoRoute(
+          AppRoute(
             path: 'availability',
             builder: (_, state) =>
                 AvailabilityPage(forFriendly: state.extra == true),
           ),
-          GoRoute(
+          AppRoute(
             path: 'invites',
             builder: (_, _) => const TeamInvitesPage(),
             routes: [
-              GoRoute(
+              AppRoute(
                 path: 'player',
                 builder: (_, _) => const InvitePlayerPage(),
               ),
             ],
           ),
-          GoRoute(path: 'my-code', builder: (_, _) => const MyCodePage()),
-          GoRoute(
+          AppRoute(path: 'my-code', builder: (_, _) => const MyCodePage()),
+          AppRoute(
             path: 'public-profile',
             builder: (_, _) => const PublicProfilePage(),
           ),
-          GoRoute(
+          AppRoute(
             path: 'notifications',
             builder: (_, _) => const NotificationsPage(),
           ),
-          GoRoute(
+          AppRoute(
             path: 'blocked',
             builder: (_, _) => const BlockedPeoplePage(),
           ),
-          GoRoute(
+          AppRoute(
             path: 'release-notes',
             builder: (_, _) => const ReleaseNotesPage(),
           ),
-          GoRoute(
+          AppRoute(
             path: 'athlete-data',
             builder: (_, state) =>
                 AthleteDataPage(profile: state.extra as Profile),
           ),
-          GoRoute(
+          AppRoute(
             path: 'my-invites',
             builder: (_, _) => const PlayerInvitesPage(),
           ),
-          GoRoute(path: 'dues', builder: (_, _) => const DuesPage()),
-          GoRoute(
+          AppRoute(path: 'dues', builder: (_, _) => const DuesPage()),
+          AppRoute(
             path: 'banners',
             builder: (_, state) =>
                 BannerEditorPage(args: state.extra as BannerArgs?),
           ),
-          GoRoute(path: 'plans', builder: (_, _) => const PlansPage()),
+          AppRoute(path: 'plans', builder: (_, _) => const PlansPage()),
           // Cobranças do site (Asaas): no app das lojas, volta ao início.
-          GoRoute(
+          AppRoute(
             path: 'finance',
             redirect: (_, _) => billingVisible ? null : Routes.home,
             builder: (_, _) => const FinancePage(),
           ),
-          GoRoute(
+          AppRoute(
             path: 'championships',
             builder: (_, _) => const ChampionshipsPage(),
             routes: [
-              GoRoute(
+              AppRoute(
                 path: 'form',
                 builder: (_, state) => ChampionshipFormPage(
                   championship: state.extra as Championship?,
                 ),
               ),
-              GoRoute(
+              AppRoute(
                 path: 'detail',
                 builder: (_, state) =>
                     ChampionshipPage(championshipId: state.extra! as String),
               ),
-              GoRoute(
+              AppRoute(
                 path: 'pick-team',
                 builder: (_, state) {
                   final (:modality, :teamIds, :guestIds) =
@@ -302,18 +303,18 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          GoRoute(
+          AppRoute(
             path: 'board',
             builder: (_, _) => const BoardPage(),
             routes: [
-              GoRoute(
+              AppRoute(
                 path: 'new',
                 builder: (_, state) {
                   final (:team, :kind) = state.extra as BoardFormArgs;
                   return PostFormPage(team: team, kind: kind);
                 },
               ),
-              GoRoute(
+              AppRoute(
                 path: 'post',
                 builder: (_, state) {
                   final (:team, :postId) = state.extra as BoardPostArgs;
@@ -322,19 +323,19 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          GoRoute(path: 'cash', builder: (_, _) => const CashPage()),
-          GoRoute(
+          AppRoute(path: 'cash', builder: (_, _) => const CashPage()),
+          AppRoute(
             path: 'fundraisers',
             builder: (_, _) => const FundraisersPage(),
             routes: [
-              GoRoute(
+              AppRoute(
                 path: 'form',
                 builder: (_, state) {
                   final (:team, :fundraiser) = state.extra as FundraiserArgs;
                   return FundraiserFormPage(team: team, fundraiser: fundraiser);
                 },
               ),
-              GoRoute(
+              AppRoute(
                 path: 'detail',
                 builder: (_, state) {
                   final (:team, :fundraiser) = state.extra as FundraiserArgs;

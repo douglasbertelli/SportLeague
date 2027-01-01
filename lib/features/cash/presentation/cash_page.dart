@@ -89,6 +89,8 @@ class _CashPageState extends ConsumerState<CashPage> {
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
+                            // O destaque já mostra o escolhido; o ✓ cobriria o escudo.
+                            showCheckmark: false,
                             avatar: TeamLogo(team: option, radius: 12),
                             label: Text(option.name),
                             selected: option.id == team.id,

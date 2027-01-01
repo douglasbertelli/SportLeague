@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:table_calendar/table_calendar.dart';
 
+import '../../../core/theme/calendar_styles.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -413,7 +414,10 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
             formatButtonVisible: false,
             titleCentered: true,
           ),
+          daysOfWeekStyle: appDaysOfWeekStyle(theme.colorScheme),
           calendarStyle: CalendarStyle(
+            weekendTextStyle: appWeekendTextStyle(theme.colorScheme),
+            outsideTextStyle: appOutsideTextStyle(theme.colorScheme),
             cellMargin: const EdgeInsets.all(3),
             markerDecoration: BoxDecoration(
               color: theme.colorScheme.primary,
