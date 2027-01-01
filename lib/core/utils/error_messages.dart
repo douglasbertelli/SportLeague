@@ -30,6 +30,11 @@ String friendlyErrorMessage(Object error) {
         message.contains('already registered')) {
       return 'Este e-mail já está cadastrado.';
     }
+    // Conta suspensa pelo painel (auth.users.banned_until).
+    if (code == 'user_banned' || message.contains('user is banned')) {
+      return 'Sua conta está suspensa. Dúvidas? Escreva para '
+          'contato@sportleague.com.br.';
+    }
     if (code == 'email_address_invalid' ||
         code == 'email_address_not_authorized') {
       return 'Este e-mail não pode ser usado. Verifique o endereço.';

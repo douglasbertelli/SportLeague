@@ -19,6 +19,15 @@ void main() {
     expect(friendlyErrorMessage(error), 'E-mail ou senha incorretos.');
   });
 
+  test('conta suspensa', () {
+    const error = AuthApiException(
+      'User is banned',
+      statusCode: '400',
+      code: 'user_banned',
+    );
+    expect(friendlyErrorMessage(error), startsWith('Sua conta está suspensa.'));
+  });
+
   test('senha fraca', () {
     final error = AuthWeakPasswordException(
       message: 'Password should be at least 8 characters.',
