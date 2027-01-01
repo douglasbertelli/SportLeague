@@ -276,7 +276,11 @@ class ChampionshipTeam {
         championshipId: map['championship_id'] as String,
         teamId: map['team_id'] as String?,
         guestTeamId: map['guest_team_id'] as String?,
-        name: map['name'] as String,
+        // Da plataforma, o nome atual do time (igual às estatísticas); sem
+        // acesso ao time e no fictício, o guardado na inscrição.
+        name:
+            (map['team'] as Map<String, dynamic>?)?['name'] as String? ??
+            map['name'] as String,
         status: EntryStatus.fromName(map['status'] as String),
         groupLabel: map['group_label'] as String?,
         // Da plataforma, o logo do time; do fictício, a cópia na inscrição.

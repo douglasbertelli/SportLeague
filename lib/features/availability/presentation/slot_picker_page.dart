@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import '../../../core/theme/calendar_styles.dart';
 import '../../../core/router/routes.dart';
 import '../../games/presentation/game_card.dart';
 import '../data/availability_repository.dart';
@@ -136,7 +137,10 @@ class _SlotPickerPageState extends ConsumerState<SlotPickerPage> {
             formatButtonVisible: false,
             titleCentered: true,
           ),
+          daysOfWeekStyle: appDaysOfWeekStyle(theme.colorScheme),
           calendarStyle: CalendarStyle(
+            weekendTextStyle: appWeekendTextStyle(theme.colorScheme),
+            outsideTextStyle: appOutsideTextStyle(theme.colorScheme),
             cellMargin: const EdgeInsets.all(3),
             markerDecoration: BoxDecoration(
               color: theme.colorScheme.primary,

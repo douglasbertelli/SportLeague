@@ -99,7 +99,7 @@ void main() {
   test('descreve os limites', () {
     expect(describeQuota(PlanFeature.teams, 1), '1 time');
     expect(describeQuota(PlanFeature.teams, 5), '5 times');
-    expect(describeQuota(PlanFeature.championships, null), 'Ilimitado');
+    expect(describeQuota(PlanFeature.championships, null), 'Ilimitados');
     expect(
       describeQuota(PlanFeature.teams, null, extraTeamCents: 1000),
       '+ ${formatMoney(1000)}\npor time',

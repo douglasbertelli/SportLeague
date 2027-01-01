@@ -262,6 +262,7 @@ class _MyTeamNumbersState extends ConsumerState<_MyTeamNumbers> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
+                    showCheckmark: false,
                     avatar: const Icon(Icons.functions, size: 18),
                     label: const Text('Geral'),
                     tooltip: 'Todos os seus times somados',
@@ -273,6 +274,8 @@ class _MyTeamNumbersState extends ConsumerState<_MyTeamNumbers> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
+                      // O destaque já mostra o escolhido; o ✓ cobriria o escudo.
+                      showCheckmark: false,
                       avatar: TeamLogo(team: team, radius: 12),
                       label: Text(team.name),
                       selected: !_all && team.id == selectedId,

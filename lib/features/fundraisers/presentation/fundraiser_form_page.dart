@@ -139,6 +139,7 @@ class _FundraiserFormPageState extends ConsumerState<FundraiserFormPage> {
                 children: [
                   for (final item in FundraiserItem.values)
                     ChoiceChip(
+                      showCheckmark: false,
                       avatar: Icon(fundraiserIcon(item), size: 18),
                       label: Text(item.label),
                       selected: item == _item,

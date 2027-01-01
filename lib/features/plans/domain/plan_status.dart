@@ -161,7 +161,7 @@ class PlanFeatureRow {
   final String? description;
 }
 
-/// "Ilimitado", "Não incluso", "1 time"…
+/// "Ilimitados", "Não incluso", "1 time"…
 /// Times sem limite mostram o preço de cada time a mais ([extraTeamCents]),
 /// para não parecer que mais times saem de graça.
 String describeQuota(
@@ -178,7 +178,7 @@ String describeQuota(
     PlanFeature.teams => 'Ilimitados',
     PlanFeature.championships when quota != null =>
       quota == 1 ? '1 por vez' : '$quota por vez',
-    PlanFeature.championships => 'Ilimitado',
+    PlanFeature.championships => 'Ilimitados',
     _ => quota == null ? 'Incluso' : 'Até $quota',
   };
 }

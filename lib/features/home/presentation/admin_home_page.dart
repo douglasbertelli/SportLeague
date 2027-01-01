@@ -56,6 +56,8 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage> {
     return Scaffold(
       endDrawer: AppDrawer(profile: widget.profile),
       appBar: AppBar(
+        // Cada aba começa com a barra sem a cor de "rolado" da anterior.
+        key: ValueKey(_index),
         // Início, Jogos e Atletas mostram o time ativo e permitem trocá-lo.
         title: _index == _profileIndex
             ? const Text('Perfil')
