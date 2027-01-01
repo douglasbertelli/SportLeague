@@ -6,6 +6,7 @@ import '../../../core/media/picked_image.dart';
 import '../../../core/storage/preferences_provider.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../athletes/data/athlete_repository.dart';
+import '../../blocks/data/block_repository.dart';
 import '../domain/team.dart';
 import '../domain/season.dart';
 import '../domain/team_stats.dart';
@@ -50,7 +51,8 @@ class TeamRepository {
   }
 
   /// Times da plataforma pelo nome, em ordem alfabética (vazio lista os
-  /// primeiros); com [sport], só os desse esporte.
+  /// primeiros), sem os de quem o usuário bloqueou; com [sport], só os desse
+  /// esporte.
   Future<List<Team>> search(String query, {Sport? sport}) async {
     // %, _ e \ são curingas do ilike: procurados como texto.
     final term = query.trim().replaceAllMapped(
@@ -63,8 +65,15 @@ class TeamRepository {
         .ilike('name', '%$term%')
         .isFilter('inactive_at', null);
     if (sport != null) request = request.eq('sport', sport.name);
-    final rows = await request.order('name', ascending: true).limit(30);
-    return rows.where(isSupportedSportRow).map(Team.fromMap).toList();
+    final (rows, blocked) = await (
+      request.order('name', ascending: true).limit(30),
+      fetchBlockedIds(_client),
+    ).wait;
+    return rows
+        .where(isSupportedSportRow)
+        .map(Team.fromMap)
+        .where((team) => !blocked.contains(team.ownerId))
+        .toList();
   }
 
   /// Números e últimos resultados do time (função do banco).

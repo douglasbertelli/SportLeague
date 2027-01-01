@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../blocks/data/block_repository.dart';
 import '../../sports/domain/sport_rules.dart';
 import '../../../core/media/picked_image.dart';
 import '../../../core/supabase/supabase_providers.dart';
@@ -40,6 +41,7 @@ class OpponentRepository {
     if (neighborhood.trim().isNotEmpty) {
       teams = teams.ilike('neighborhood', like(neighborhood));
     }
+    final blockedIds = fetchBlockedIds(_client);
     final results = await Future.wait([
       teams.order('name', ascending: true).limit(_limit),
       _client
@@ -51,10 +53,12 @@ class OpponentRepository {
           .order('name', ascending: true)
           .limit(_limit),
     ]);
+    final blocked = await blockedIds;
     return (
       registered: results[0]
           .where(isSupportedSportRow)
           .map(Team.fromMap)
+          .where((team) => !blocked.contains(team.ownerId))
           .toList(),
       guests: results[1]
           .where(isSupportedModalityRow)

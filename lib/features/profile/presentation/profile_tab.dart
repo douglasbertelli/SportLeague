@@ -174,6 +174,12 @@ class _StaffProfile extends ConsumerWidget {
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push(Routes.editAddress),
       ),
+      ListTile(
+        leading: const Icon(Icons.block),
+        title: const Text('Pessoas bloqueadas'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(Routes.blockedPeople),
+      ),
     ];
 
     return ListView(

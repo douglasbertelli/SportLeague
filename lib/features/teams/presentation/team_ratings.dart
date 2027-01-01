@@ -6,6 +6,7 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/loading_button.dart';
+import '../../blocks/presentation/block_action.dart';
 import '../../invites/data/invite_repository.dart';
 import '../../notifications/domain/app_notification.dart' show timeAgo;
 import '../../reports/domain/content_report.dart';
@@ -17,7 +18,8 @@ import '../domain/team_rating.dart';
 import 'team_logo.dart' show initialOf;
 
 /// Botão ⋮ do perfil do time (quem não administra o time): abre as opções
-/// num bottom sheet. O atleta do time avalia ou sai; todos podem denunciar.
+/// num bottom sheet. O atleta do time avalia ou sai; todos podem
+/// denunciar e bloquear.
 class TeamMenuButton extends ConsumerWidget {
   const TeamMenuButton({super.key, required this.team});
 
@@ -71,6 +73,12 @@ class TeamMenuButton extends ConsumerWidget {
                 title: const Text('Denunciar time'),
                 onTap: () => Navigator.pop(context, _TeamOption.report),
               ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.block),
+                title: const Text('Bloquear quem administra'),
+                onTap: () => Navigator.pop(context, _TeamOption.block),
+              ),
             ],
           ),
         );
@@ -87,6 +95,14 @@ class TeamMenuButton extends ConsumerWidget {
           context,
           target: ReportTarget.team,
           targetId: teamId,
+        );
+      case _TeamOption.block:
+        await confirmAndBlock(
+          context,
+          ref,
+          target: ReportTarget.team,
+          targetId: teamId,
+          name: team.name,
         );
     }
   }
@@ -122,7 +138,7 @@ class TeamMenuButton extends ConsumerWidget {
   }
 }
 
-enum _TeamOption { rate, leave, report }
+enum _TeamOption { rate, leave, report, block }
 
 /// Abre a avaliação do time (a do usuário, se já avaliou, vem preenchida).
 Future<void> showTeamRatingSheet(

@@ -1,9 +1,11 @@
 /// O que pode ser denunciado: conteúdo criado por outras pessoas e visível
-/// fora de quem o criou.
+/// fora de quem o criou. Menos no local, dá para bloquear a pessoa por trás.
 enum ReportTarget {
   team('o time'),
   venue('o local'),
-  athlete('o atleta');
+  athlete('o atleta'),
+  post('o aviso'),
+  comment('o comentário');
 
   const ReportTarget(this.label);
 

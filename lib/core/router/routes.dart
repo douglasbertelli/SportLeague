@@ -66,6 +66,8 @@ abstract final class Routes {
   static const editAthlete = '/home/athletes/edit';
 
   /// Números do atleta. Recebe o `Athlete` em `extra`.
+  static const blockedPeople = '/home/blocked';
+
   static const athleteProfile = '/home/athletes/profile';
 
   /// Amistoso novo; `extra` opcional com o `DateTime` já escolhido. Abrir por

@@ -31,6 +31,7 @@ class BoardPost {
     required this.body,
     required this.createdAt,
     required this.authorName,
+    this.authorId,
     this.pinned = false,
     this.multiple = false,
     this.anonymous = false,
@@ -52,6 +53,10 @@ class BoardPost {
     authorName: switch (map['author']) {
       {'name': final String name} => name,
       _ => 'Alguém',
+    },
+    authorId: switch (map['author']) {
+      {'id': final String id} => id,
+      _ => null,
     },
     pinned: map['pinned'] as bool? ?? false,
     multiple: map['multiple'] as bool? ?? false,
@@ -80,6 +85,7 @@ class BoardPost {
   final String body;
   final DateTime createdAt;
   final String authorName;
+  final String? authorId;
   final bool pinned;
 
   /// Enquete: aceita várias respostas.

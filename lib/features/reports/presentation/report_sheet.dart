@@ -26,16 +26,20 @@ Future<void> showReportSheet(
   }
 }
 
-/// Botão de menu (⋮) da barra do app com a opção Denunciar.
+/// Botão de menu (⋮) com a opção Denunciar e, com [onBlock], Bloquear.
 class ReportMenuButton extends StatelessWidget {
   const ReportMenuButton({
     super.key,
     required this.target,
     required this.targetId,
+    this.onBlock,
+    this.blockLabel = 'Bloquear',
   });
 
   final ReportTarget target;
   final String targetId;
+  final VoidCallback? onBlock;
+  final String blockLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +55,15 @@ class ReportMenuButton extends StatelessWidget {
             title: Text('Denunciar ${target.label}'),
           ),
         ),
+        if (onBlock != null)
+          PopupMenuItem(
+            onTap: onBlock,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.block),
+              title: Text(blockLabel),
+            ),
+          ),
       ],
     );
   }

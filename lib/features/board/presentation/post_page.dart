@@ -5,9 +5,13 @@ import '../../ads/presentation/ad_banner.dart';
 
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../blocks/presentation/block_action.dart';
 import '../../notifications/domain/app_notification.dart' show timeAgo;
+import '../../reports/domain/content_report.dart';
+import '../../reports/presentation/report_sheet.dart';
 import '../../teams/domain/team.dart';
 import '../data/board_repository.dart';
+import '../domain/board_post.dart';
 import 'post_card.dart';
 
 /// Um aviso com os comentários e o campo para comentar.
@@ -47,6 +51,39 @@ class _PostPageState extends ConsumerState<PostPage> {
       if (mounted) showErrorSnackBar(context, friendlyErrorMessage(error));
     } finally {
       if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _commentAction(String action, PostComment comment) async {
+    switch (action) {
+      case 'report':
+        await showReportSheet(
+          context,
+          target: ReportTarget.comment,
+          targetId: comment.id,
+        );
+      case 'block':
+        final blocked = await confirmAndBlock(
+          context,
+          ref,
+          target: ReportTarget.comment,
+          targetId: comment.id,
+          name: comment.authorName,
+        );
+        if (blocked && mounted) _refresh();
+      case 'delete':
+        final confirmed = await confirmDelete(
+          context,
+          title: 'Apagar o comentário?',
+          message: 'Sai da conversa do aviso.',
+        );
+        if (!confirmed || !mounted) return;
+        try {
+          await ref.read(boardRepositoryProvider).deleteComment(comment.id);
+          if (mounted) _refresh();
+        } catch (error) {
+          if (mounted) showErrorSnackBar(context, friendlyErrorMessage(error));
+        }
     }
   }
 
@@ -122,34 +159,45 @@ class _PostPageState extends ConsumerState<PostPage> {
                                   comment.body,
                                   style: theme.textTheme.bodyMedium,
                                 ),
-                                trailing: comment.canDelete
-                                    ? IconButton(
-                                        tooltip: 'Apagar comentário',
-                                        icon: const Icon(Icons.delete_outline),
-                                        onPressed: () async {
-                                          final confirmed = await confirmDelete(
-                                            context,
-                                            title: 'Apagar o comentário?',
-                                            message:
-                                                'Sai da conversa do aviso.',
-                                          );
-                                          if (!confirmed) return;
-                                          try {
-                                            await ref
-                                                .read(boardRepositoryProvider)
-                                                .deleteComment(comment.id);
-                                            _refresh();
-                                          } catch (error) {
-                                            if (context.mounted) {
-                                              showErrorSnackBar(
-                                                context,
-                                                friendlyErrorMessage(error),
-                                              );
-                                            }
-                                          }
-                                        },
-                                      )
-                                    : null,
+                                trailing: comment.mine && !comment.canDelete
+                                    ? null
+                                    : PopupMenuButton<String>(
+                                        tooltip: 'Opções do comentário',
+                                        onSelected: (action) =>
+                                            _commentAction(action, comment),
+                                        itemBuilder: (_) => [
+                                          if (!comment.mine) ...const [
+                                            PopupMenuItem(
+                                              value: 'report',
+                                              child: ListTile(
+                                                leading: Icon(
+                                                  Icons.flag_outlined,
+                                                ),
+                                                title: Text('Denunciar'),
+                                              ),
+                                            ),
+                                            PopupMenuItem(
+                                              value: 'block',
+                                              child: ListTile(
+                                                leading: Icon(Icons.block),
+                                                title: Text(
+                                                  'Bloquear quem comentou',
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                          if (comment.canDelete)
+                                            const PopupMenuItem(
+                                              value: 'delete',
+                                              child: ListTile(
+                                                leading: Icon(
+                                                  Icons.delete_outline,
+                                                ),
+                                                title: Text('Apagar'),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
                               ),
                           ],
                         ),
