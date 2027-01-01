@@ -51,4 +51,16 @@ void main() {
       contains('Este e-mail não pode ser usado'),
     );
   });
+
+  test('palavra barrada pelo filtro do banco aparece como está', () {
+    const message =
+        'A palavra "fdp" não é permitida no SportLeague. '
+        'Mude o texto e tente de novo.';
+    expect(
+      friendlyErrorMessage(
+        const PostgrestException(message: message, code: 'P0001'),
+      ),
+      message,
+    );
+  });
 }
