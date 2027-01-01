@@ -40,7 +40,9 @@ void main() {
   tearDown(() => client.dispose());
 
   List<String?> orders() => [
-    for (final url in requests) url.queryParameters['order'],
+    // Os bloqueios só filtram as buscas: não têm ordem.
+    for (final url in requests)
+      if (url.pathSegments.last != 'user_blocks') url.queryParameters['order'],
   ];
 
   const byName = 'name.asc.nullslast';

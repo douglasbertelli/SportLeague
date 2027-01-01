@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../blocks/presentation/block_action.dart';
 import '../../games/presentation/game_card.dart'
     show formatGameDay, formatGameTime;
 import '../../notifications/domain/app_notification.dart' show timeAgo;
+import '../../reports/domain/content_report.dart';
+import '../../reports/presentation/report_sheet.dart';
 import '../../teams/domain/team.dart';
 import '../data/board_repository.dart';
 import '../domain/board_post.dart';
@@ -105,6 +109,21 @@ class _PostCardState extends ConsumerState<PostCard> {
           message: 'Sai do mural com as reações, os comentários e os votos.',
         );
         if (confirmed && mounted) await _run(() => _repository.delete(post.id));
+      case 'report':
+        await showReportSheet(
+          context,
+          target: ReportTarget.post,
+          targetId: post.id,
+        );
+      case 'block':
+        final blocked = await confirmAndBlock(
+          context,
+          ref,
+          target: ReportTarget.post,
+          targetId: post.id,
+          name: post.authorName,
+        );
+        if (blocked && mounted) _refresh();
     }
   }
 
@@ -113,6 +132,10 @@ class _PostCardState extends ConsumerState<PostCard> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final post = widget.post;
+    // Aviso de outra pessoa: dá para denunciar e bloquear.
+    final othersPost =
+        post.authorId != null &&
+        post.authorId != ref.watch(currentUserIdProvider);
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: colors.onSurfaceVariant,
     );
@@ -194,48 +217,68 @@ class _PostCardState extends ConsumerState<PostCard> {
                         ),
                       ),
                     ),
-                  if (widget.canManage)
+                  if (widget.canManage || othersPost)
                     PopupMenuButton<String>(
                       tooltip: 'Opções',
                       onSelected: _menu,
                       itemBuilder: (_) => [
-                        PopupMenuItem(
-                          value: 'pin',
-                          child: ListTile(
-                            leading: Icon(
-                              post.pinned
-                                  ? Icons.push_pin_outlined
-                                  : Icons.push_pin,
-                            ),
-                            title: Text(
-                              post.pinned ? 'Soltar do topo' : 'Fixar no topo',
-                            ),
-                          ),
-                        ),
-                        const PopupMenuItem(
-                          value: 'readers',
-                          child: ListTile(
-                            leading: Icon(Icons.done_all),
-                            title: Text('Quem leu'),
-                          ),
-                        ),
-                        if (post.isPoll && !post.closed)
-                          const PopupMenuItem(
-                            value: 'remind',
+                        if (widget.canManage) ...[
+                          PopupMenuItem(
+                            value: 'pin',
                             child: ListTile(
                               leading: Icon(
-                                Icons.notifications_active_outlined,
+                                post.pinned
+                                    ? Icons.push_pin_outlined
+                                    : Icons.push_pin,
                               ),
-                              title: Text('Lembrar quem não votou'),
+                              title: Text(
+                                post.pinned
+                                    ? 'Soltar do topo'
+                                    : 'Fixar no topo',
+                              ),
                             ),
                           ),
-                        const PopupMenuItem(
-                          value: 'delete',
-                          child: ListTile(
-                            leading: Icon(Icons.delete_outline),
-                            title: Text('Apagar'),
+                          const PopupMenuItem(
+                            value: 'readers',
+                            child: ListTile(
+                              leading: Icon(Icons.done_all),
+                              title: Text('Quem leu'),
+                            ),
                           ),
-                        ),
+                          if (post.isPoll && !post.closed)
+                            const PopupMenuItem(
+                              value: 'remind',
+                              child: ListTile(
+                                leading: Icon(
+                                  Icons.notifications_active_outlined,
+                                ),
+                                title: Text('Lembrar quem não votou'),
+                              ),
+                            ),
+                          const PopupMenuItem(
+                            value: 'delete',
+                            child: ListTile(
+                              leading: Icon(Icons.delete_outline),
+                              title: Text('Apagar'),
+                            ),
+                          ),
+                        ],
+                        if (othersPost) ...const [
+                          PopupMenuItem(
+                            value: 'report',
+                            child: ListTile(
+                              leading: Icon(Icons.flag_outlined),
+                              title: Text('Denunciar'),
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'block',
+                            child: ListTile(
+                              leading: Icon(Icons.block),
+                              title: Text('Bloquear quem publicou'),
+                            ),
+                          ),
+                        ],
                       ],
                     )
                   else

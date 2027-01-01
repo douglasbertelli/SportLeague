@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../blocks/data/block_repository.dart';
 import '../../sports/domain/sport_rules.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../teams/data/team_repository.dart';
@@ -65,6 +66,7 @@ class InviteRepository {
       RegExp(r'[%_\\]'),
       (match) => '\\${match[0]}',
     );
+    final blockedIds = fetchBlockedIds(_client);
     final rows = await _client
         .from('profiles')
         .select('id, full_name, avatar_url')
@@ -72,7 +74,11 @@ class InviteRepository {
         .ilike('full_name', '%$term%')
         .order('full_name', ascending: true)
         .limit(30);
-    return rows.map(PlayerSummary.fromMap).toList();
+    final blocked = await blockedIds;
+    return [
+      for (final row in rows)
+        if (!blocked.contains(row['id'])) PlayerSummary.fromMap(row),
+    ];
   }
 
   /// O dono do time convida o jogador [profileId].

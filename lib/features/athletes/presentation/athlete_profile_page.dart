@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../ads/presentation/ad_banner.dart';
+import '../../blocks/presentation/block_action.dart';
 
 import '../../../core/router/routes.dart';
 import '../../../core/supabase/supabase_providers.dart';
@@ -48,7 +49,21 @@ class AthleteProfilePage extends ConsumerWidget {
           // denunciar (ex.: foto ou nome ofensivo).
           else if (athlete.id case final id?
               when athlete.profileId != ref.watch(currentUserIdProvider))
-            ReportMenuButton(target: ReportTarget.athlete, targetId: id),
+            ReportMenuButton(
+              target: ReportTarget.athlete,
+              targetId: id,
+              // Atleta sem conta não tem quem bloquear.
+              onBlock: athlete.profileId == null
+                  ? null
+                  : () => confirmAndBlock(
+                      context,
+                      ref,
+                      target: ReportTarget.athlete,
+                      targetId: id,
+                      name: athlete.displayName,
+                    ),
+              blockLabel: 'Bloquear o atleta',
+            ),
         ],
       ),
       body: ListView(

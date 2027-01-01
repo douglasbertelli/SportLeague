@@ -83,13 +83,14 @@ void main() {
     expect(find.text('Denunciar time'), findsOneWidget);
   });
 
-  testWidgets('quem não é do time só denuncia', (tester) async {
+  testWidgets('quem não é do time só denuncia e bloqueia', (tester) async {
     await _pump(tester, _FakeRatings(athlete: false), _menuPage());
     await tester.tap(find.byTooltip('Mais opções'));
     await tester.pumpAndSettle();
     expect(find.text('Avaliar time'), findsNothing);
     expect(find.text('Sair do time'), findsNothing);
     expect(find.text('Denunciar time'), findsOneWidget);
+    expect(find.text('Bloquear quem administra'), findsOneWidget);
   });
 
   testWidgets('avalia com as estrelas dos três critérios', (tester) async {
