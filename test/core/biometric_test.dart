@@ -303,7 +303,7 @@ void main() {
     await tester.tap(find.text('Usar outra conta'));
     await tester.pumpAndSettle();
     expect(find.text('E-mail'), findsOneWidget);
-    expect(find.text('Google'), findsOneWidget);
+    expect(find.text('Continuar com Google'), findsOneWidget);
     expect(find.text('Criar conta'), findsOneWidget);
     // E dá para voltar para a biometria.
     await tester.ensureVisible(find.text('Entrar como Ana'));

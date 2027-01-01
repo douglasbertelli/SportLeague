@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,12 @@ import '../../../core/utils/error_messages.dart';
 import '../data/auth_repository.dart';
 
 enum _Provider { google, apple }
+
+/// No app Android o botão da Apple fica escondido: ali o login abre o
+/// navegador e depende do provedor Apple ligado no Supabase, que ainda não
+/// está configurado.
+bool get _showApple =>
+    kIsWeb || defaultTargetPlatform != TargetPlatform.android;
 
 /// Botões "Continuar com Google/Apple". Entram na conta existente ou criam uma
 /// nova; o router leva ao completar cadastro quando falta o tipo de perfil.
@@ -19,7 +26,8 @@ class SocialSignInButtons extends ConsumerStatefulWidget {
   /// Desabilita os botões enquanto outra ação da tela está em andamento.
   final bool enabled;
 
-  /// Google e Apple lado a lado, só com o nome (tela de login).
+  /// Google e Apple lado a lado, só com o nome (tela de login). Sem a Apple, o
+  /// Google ocupa a linha com o texto completo.
   final bool compact;
 
   @override
@@ -52,7 +60,7 @@ class _SocialSignInButtonsState extends ConsumerState<SocialSignInButtons> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.enabled && _loading == null;
-    if (widget.compact) {
+    if (widget.compact && _showApple) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -95,14 +103,16 @@ class _SocialSignInButtonsState extends ConsumerState<SocialSignInButtons> {
           loading: _loading == _Provider.google,
           onPressed: enabled ? () => _signIn(_Provider.google) : null,
         ),
-        const SizedBox(height: 12),
-        _SocialButton(
-          label: 'Continuar com Apple',
-          // A maçã ocupa menos o quadro que o G; um pouco maior equilibra.
-          icon: const _BrandMark('assets/images/apple.svg', size: 24),
-          loading: _loading == _Provider.apple,
-          onPressed: enabled ? () => _signIn(_Provider.apple) : null,
-        ),
+        if (_showApple) ...[
+          const SizedBox(height: 12),
+          _SocialButton(
+            label: 'Continuar com Apple',
+            // A maçã ocupa menos o quadro que o G; um pouco maior equilibra.
+            icon: const _BrandMark('assets/images/apple.svg', size: 24),
+            loading: _loading == _Provider.apple,
+            onPressed: enabled ? () => _signIn(_Provider.apple) : null,
+          ),
+        ],
       ],
     );
   }

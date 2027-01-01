@@ -131,7 +131,45 @@ void main() {
     await tester.pump();
 
     expect(fake.calls, ['google', 'apple']);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  for (final compact in [true, false]) {
+    testWidgets('no Android só aparece o Google (compact: $compact)', (
+      tester,
+    ) async {
+      final fake = _FakeAuthRepository();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [authRepositoryProvider.overrideWithValue(fake)],
+          child: MaterialApp(
+            home: Scaffold(body: SocialSignInButtons(compact: compact)),
+          ),
+        ),
+      );
+
+      expect(find.textContaining('Apple'), findsNothing);
+      await tester.tap(find.text('Continuar com Google'));
+      await tester.pump();
+      expect(fake.calls, ['google']);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  }
+
+  testWidgets('no iPhone o login mostra Google e Apple lado a lado', (
+    tester,
+  ) async {
+    final fake = _FakeAuthRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(fake)],
+        child: const MaterialApp(
+          home: Scaffold(body: SocialSignInButtons(compact: true)),
+        ),
+      ),
+    );
+
+    expect(find.text('Google'), findsOneWidget);
+    expect(find.text('Apple'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('falha no login social mostra a mensagem', (tester) async {
     final fake = _FakeAuthRepository(
