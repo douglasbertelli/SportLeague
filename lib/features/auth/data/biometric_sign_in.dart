@@ -40,8 +40,10 @@ Future<bool> signInWithBiometrics(WidgetRef ref) async {
     await auth.refreshSession();
   } on AuthRetryableFetchException {
     // Sem internet: entra com a sessão que tem; ela renova depois.
-  } on AuthException {
+  } on AuthException catch (error) {
     await forgetBiometrics(ref);
+    // Conta suspensa: diz isso, em vez de mandar entrar com a senha.
+    if (error.code == 'user_banned') rethrow;
     throw expired;
   }
   await ref.read(biometricParkingProvider.notifier).clear();
