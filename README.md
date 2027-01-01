@@ -115,9 +115,10 @@ No Supabase:
    da conta de serviço (Firebase → Configurações do projeto → Contas de
    serviço → Gerar nova chave privada). Não versione esse arquivo.
 
-No **iOS**, falta ainda: enviar a chave APNs (`.p8`) em Firebase →
-Configurações do projeto → Cloud Messaging e ligar a capability **Push
-Notifications** no target Runner pelo Xcode.
+No **iOS**, a chave APNs (`.p8`) fica em Firebase → Configurações do projeto
+→ Cloud Messaging, e as capabilities **Push Notifications** e **Sign in with
+Apple** estão em `ios/Runner/Runner.entitlements`. O simulador não serve para
+confirmar a entrega dos avisos: teste num iPhone, pelo TestFlight.
 
 ## Fluxo atual
 
