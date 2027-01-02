@@ -5,7 +5,7 @@ import '../../sports/domain/sport_rules.dart';
 import '../../teams/presentation/team_stats_widgets.dart';
 
 /// Jogos, as estatísticas da súmula do esporte e o craque, de três em três
-/// por linha (Meus números do Início do jogador e perfil do atleta).
+/// por linha (Meus números do Início do jogador).
 class PlayerTotalsGrid extends StatelessWidget {
   const PlayerTotalsGrid({
     super.key,
